@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>聯絡簿成語字義測驗</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Noto Sans TC 字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        paper: '#FAF7F2',       // 溫暖米白底色
+                        card: '#FFFFFF',        // 卡片純白
+                        ink: '#2C332E',         // 深灰綠文字
+                        inkLight: '#636E66',    // 次要文字
+                        sage: {
+                            50: '#F2F6F3',
+                            100: '#E1EAE3',
+                            500: '#6B8E78',     // 鼠尾草綠主色
+                            600: '#557561',
+                            700: '#425C4C',
+                        },
+                        terra: {
+                            50: '#FCF5F0',
+                            100: '#F6E4D8',
+                            500: '#D98254',     // 暖橘點綴色
+                            600: '#C26B3E',
+                        },
+                        correct: '#4E8C62',
+                        wrong: '#C9564E',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #2C332E;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 柔和陰影 */
+        .soft-shadow {
+            box-shadow: 0 8px 24px -6px rgba(44, 51, 46, 0.08), 0 2px 6px -2px rgba(44, 51, 46, 0.04);
+        }
+        .btn-press {
+            transition: transform 0.1s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .btn-press:active {
+            transform: scale(0.97);
+        }
+        /* 淡入動畫 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF7F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D1D9D3;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-sage-100">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+            <button onclick="goHome()" class="flex items-center gap-2 text-left focus:outline-none group">
+                <div class="w-10 h-10 rounded-xl bg-sage-500 text-white flex items-center justify-center shadow-sm group-hover:bg-sage-600 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-ink leading-tight">成語字義測驗</h1>
+                    <p class="text-xs text-inkLight">聯絡簿 第 1～12 週（共 60 題）</p>
+                </div>
+            </button>
+            
+            <div class="flex items-center gap-2">
+                <button id="header-review-btn" onclick="openReviewMode()" class="btn-press px-3 py-2 rounded-xl bg-sage-100 text-sage-700 text-sm font-bold hover:bg-sage-500 hover:text-white transition-colors flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                    <span class="hidden sm:inline">複習清單</span>
+                    <span class="sm:hidden">字卡</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容容器 -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- 視圖 1：首頁設定區 -->
+        <section id="view-home" class="animate-fade-in space-y-6">
+            <!-- 歡迎橫幅 -->
+            <div class="bg-card rounded-3xl p-5 sm:p-6 soft-shadow border border-sage-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-terra-100 text-terra-600 text-xs font-bold mb-2">小學生互動學習</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-ink">準備好挑戰今天的成語了嗎？</h2>
+                    <p class="text-sm text-inkLight mt-1">選擇想練習的週次與題型，開始輕鬆記憶字義吧！</p>
+                </div>
+                <button onclick="openReviewMode()" class="btn-press w-full sm:w-auto px-5 py-3 rounded-2xl bg-terra-50 border border-terra-100 text-terra-600 font-bold text-sm hover:bg-terra-100 flex items-center justify-center gap-2 shrink-0">
+                    <span>📖</span> 瀏覽全部 60 個成語
+                </button>
+            </div>
+
+            <!-- 設定卡片 -->
+            <div class="bg-card rounded-3xl p-5 sm:p-7 soft-shadow border border-sage-100 space-y-6">
+                
+                <!-- 1. 測驗範圍 -->
+                <div>
+                    <h3 class="text-base font-bold text-ink flex items-center gap-2 mb-3">
+                        <span class="w-6 h-6 rounded-full bg-sage-500 text-white text-xs flex items-center justify-center">1</span>
+                        選擇測驗範圍
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button type="button" onclick="setScope('all')" id="scope-all" class="scope-btn btn-press p-3.5 rounded-2xl border-2 text-left transition-all">
+                            <div class="font-bold text-base">全部週次</div>
+                            <div class="text-xs opacity-75 mt-0.5">第 1～12 週（60 題）</div>
+                        </button>
+                        <button type="button" onclick="setScope('custom')" id="scope-custom" class="scope-btn btn-press p-3.5 rounded-2xl border-2 text-left transition-all">
+                            <div class="font-bold text-base">自選週次</div>
+                            <div class="text-xs opacity-75 mt-0.5">可複選想練習的週次</div>
+                        </button>
+                        <button type="button" onclick="setScope('wrong')" id="scope-wrong" class="scope-btn btn-press p-3.5 rounded-2xl border-2 text-left transition-all">
+                            <div class="font-bold text-base flex items-center justify-between">
+                                <span>錯題重練</span>
+                                <span id="wrong-count-badge" class="text-xs px-2 py-0.5 rounded-full bg-terra-100 text-terra-600">0</span>
+                            </div>
+                            <div class="text-xs opacity-75 mt-0.5">專攻曾經答錯的題目</div>
+                        </button>
+                    </div>
+
+                    <!-- 自選週次格子 (預設隱藏) -->
+                    <div id="week-selector-container" class="hidden mt-4 p-4 rounded-2xl bg-sage-50 border border-sage-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-bold text-sage-700">勾選要測驗的週次：</span>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="selectAllWeeks(true)" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-sage-100 text-sage-700 font-bold hover:bg-sage-100">全選</button>
+                                <button type="button" onclick="selectAllWeeks(false)" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-sage-100 text-inkLight font-bold hover:bg-sage-100">清除</button>
+                            </div>
+                        </div>
+                        <div id="week-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                            <!-- JS 動態產生第 1~12 週按鈕 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 題型模式 -->
+                <div>
+                    <h3 class="text-base font-bold text-ink flex items-center gap-2 mb-3">
+                        <span class="w-6 h-6 rounded-full bg-sage-500 text-white text-xs flex items-center justify-center">2</span>
+                        選擇題型模式
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button type="button" onclick="setQuizType('idiom-to-def')" id="type-idiom-to-def" class="type-btn btn-press p-3.5 rounded-2xl border-2 text-center sm:text-left transition-all">
+                            <div class="font-bold text-base">看成語選字義</div>
+                            <div class="text-xs opacity-75 mt-0.5">最常見的閱讀理解題型</div>
+                        </button>
+                        <button type="button" onclick="setQuizType('def-to-idiom')" id="type-def-to-idiom" class="type-btn btn-press p-3.5 rounded-2xl border-2 text-center sm:text-left transition-all">
+                            <div class="font-bold text-base">看字義選成語</div>
+                            <div class="text-xs opacity-75 mt-0.5">訓練反推與聯想能力</div>
+                        </button>
+                        <button type="button" onclick="setQuizType('mixed')" id="type-mixed" class="type-btn btn-press p-3.5 rounded-2xl border-2 text-center sm:text-left transition-all">
+                            <div class="font-bold text-base">混合出題</div>
+                            <div class="text-xs opacity-75 mt-0.5">兩種題型隨機交替</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. 測驗題數 -->
+                <div>
+                    <h3 class="text-base font-bold text-ink flex items-center gap-2 mb-3">
+                        <span class="w-6 h-6 rounded-full bg-sage-500 text-white text-xs flex items-center justify-center">3</span>
+                        選擇題數
+                    </h3>
+                    <div class="grid grid-cols-4 gap-2 sm:gap-3">
+                        <button type="button" onclick="setQuestionCount(10)" id="count-10" class="count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all">10 題</button>
+                        <button type="button" onclick="setQuestionCount(20)" id="count-20" class="count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all">20 題</button>
+                        <button type="button" onclick="setQuestionCount(30)" id="count-30" class="count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all">30 題</button>
+                        <button type="button" onclick="setQuestionCount('all')" id="count-all" class="count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all">全部</button>
+                    </div>
+                </div>
+
+                <!-- 開始按鈕 -->
+                <div class="pt-2">
+                    <button type="button" onclick="startQuiz()" class="btn-press w-full py-4 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-black text-xl shadow-md flex items-center justify-center gap-2">
+                        <span>開始測驗</span>
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </button>
+                    <p id="home-error-msg" class="text-center text-wrong text-sm font-bold mt-2 hidden"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 視圖 2：測驗進行區 -->
+        <section id="view-quiz" class="hidden animate-fade-in space-y-5">
+            <!-- 進度與分數列 -->
+            <div class="bg-card rounded-2xl p-4 soft-shadow border border-sage-100 space-y-3">
+                <div class="flex items-center justify-between text-sm font-bold">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-sage-100 text-sage-700" id="quiz-progress-text">第 1 / 10 題</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-terra-100 text-terra-600" id="quiz-week-badge">第 1 週</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-correct" id="quiz-score-text">答對：0</span>
+                        <label class="flex items-center gap-1.5 cursor-pointer select-none text-xs text-inkLight">
+                            <input type="checkbox" id="auto-next-toggle" class="w-4 h-4 accent-sage-500 rounded">
+                            <span>自動跳題</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="w-full h-2.5 bg-sage-50 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-sage-500 transition-all duration-300 rounded-full" style="width: 10%;"></div>
+                </div>
+            </div>
+
+            <!-- 題目卡片 -->
+            <div class="bg-card rounded-3xl p-6 sm:p-8 soft-shadow border border-sage-100 text-center space-y-3">
+                <div id="quiz-prompt-label" class="inline-block px-3 py-1 rounded-full bg-sage-50 text-sage-600 text-xs sm:text-sm font-bold">
+                    請問這個成語的意思是？
+                </div>
+                <h2 id="quiz-question-text" class="text-3xl sm:text-4xl font-black text-ink tracking-wide py-2 leading-snug">
+                    才高八斗
+                </h2>
+            </div>
+
+            <!-- 4 個選項 -->
+            <div id="quiz-options-container" class="grid grid-cols-1 gap-3">
+                <!-- JS 動態產生選項按鈕 -->
+            </div>
+
+            <!-- 答題回饋與下一題 -->
+            <div id="quiz-feedback-area" class="hidden animate-fade-in">
+                <div id="quiz-feedback-box" class="rounded-2xl p-4 sm:p-5 border-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <div id="quiz-feedback-title" class="font-black text-lg">答對了！</div>
+                        <div id="quiz-feedback-detail" class="text-sm mt-1"></div>
+                    </div>
+                    <button type="button" onclick="nextQuestion()" id="next-question-btn" class="btn-press w-full sm:w-auto px-6 py-3 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-base shrink-0">
+                        下一題 →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 視圖 3：結算頁面 -->
+        <section id="view-result" class="hidden animate-fade-in space-y-6">
+            <div class="bg-card rounded-3xl p-6 sm:p-8 soft-shadow border border-sage-100 text-center space-y-4">
+                <div id="result-emoji" class="text-6xl">🎉</div>
+                <h2 class="text-2xl sm:text-3xl font-black text-ink">測驗完成！</h2>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+                    <div class="bg-sage-50 rounded-2xl p-3">
+                        <div class="text-xs text-inkLight font-bold">總題數</div>
+                        <div id="result-total" class="text-2xl font-black text-ink">10</div>
+                    </div>
+                    <div class="bg-sage-50 rounded-2xl p-3">
+                        <div class="text-xs text-inkLight font-bold">答對題數</div>
+                        <div id="result-correct" class="text-2xl font-black text-correct">8</div>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-terra-50 rounded-2xl p-3">
+                        <div class="text-xs text-terra-600 font-bold">答對率</div>
+                        <div id="result-accuracy" class="text-2xl font-black text-terra-600">80%</div>
+                    </div>
+                </div>
+
+                <!-- 動作按鈕 -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-4">
+                    <button id="btn-retry-wrong" onclick="retryWrongQuestions()" class="btn-press hidden px-6 py-3.5 rounded-2xl bg-terra-500 hover:bg-terra-600 text-white font-bold text-base shadow-sm">
+                        一鍵重練錯題
+                    </button>
+                    <button onclick="restartQuiz()" class="btn-press px-6 py-3.5 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-base shadow-sm">
+                        再測一次
+                    </button>
+                    <button onclick="goHome()" class="btn-press px-6 py-3.5 rounded-2xl bg-sage-100 hover:bg-sage-500 hover:text-white text-sage-700 font-bold text-base">
+                        回到首頁
+                    </button>
+                </div>
+            </div>
+
+            <!-- 本次錯題清單 -->
+            <div id="result-wrong-section" class="bg-card rounded-3xl p-5 sm:p-6 soft-shadow border border-sage-100 space-y-4">
+                <h3 class="text-lg font-bold text-ink flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-wrong"></span>
+                    本次錯題複習 (<span id="result-wrong-count">0</span>)
+                </h3>
+                <div id="result-wrong-list" class="space-y-3">
+                    <!-- JS 動態填入 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 視圖 4：成語複習字卡 / 清單模式 -->
+        <section id="view-review" class="hidden animate-fade-in space-y-5">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card p-4 rounded-2xl soft-shadow border border-sage-100">
+                <div class="flex items-center gap-2">
+                    <button onclick="goHome()" class="btn-press px-3 py-2 rounded-xl bg-sage-100 text-sage-700 font-bold text-sm hover:bg-sage-500 hover:text-white">
+                        ← 返回首頁
+                    </button>
+                    <h2 class="text-lg font-black text-ink ml-1">成語複習清單</h2>
+                </div>
+                <div class="flex gap-2">
+                    <select id="review-week-filter" onchange="renderReviewList()" class="px-3 py-2 rounded-xl bg-paper border border-sage-100 text-sm font-bold text-ink focus:outline-none focus:border-sage-500">
+                        <option value="all">全部週次 (60)</option>
+                    </select>
+                    <input type="text" id="review-search-input" oninput="renderReviewList()" placeholder="搜尋成語或釋義..." class="flex-1 sm:w-48 px-3 py-2 rounded-xl bg-paper border border-sage-100 text-sm focus:outline-none focus:border-sage-500">
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="toggleAllMeanings()" id="toggle-meaning-btn" class="text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-terra-100 text-terra-600 hover:bg-terra-500 hover:text-white transition-colors">
+                    隱藏字義（自我抽背）
+                </button>
+            </div>
+
+            <div id="review-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- JS 動態產生字卡 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="py-4 text-center text-xs text-inkLight">
+        聯絡簿成語字義測驗 • 溫馨書卷風互動學習網頁
+    </footer>
+
+    <!-- 自訂提示訊息框（不使用 alert） -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-ink text-white text-sm font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+        提示訊息
+    </div>
+
+    <script>
+        // ==========================================
+        // 完整 60 個成語資料庫（第 1～12 週）
+        // ==========================================
+        const IDIOM_DATA = [
+            // 第 1 週
+            { id: 1, week: 1, idiom: "才高八斗", meaning: "比喻才學極高。" },
+            { id: 2, week: 1, idiom: "一波三折", meaning: "比喻事情進行曲折多變。" },
+            { id: 3, week: 1, idiom: "一意孤行", meaning: "指某人不接受勸告，固執己見，獨斷獨行。" },
+            { id: 4, week: 1, idiom: "一諾千金", meaning: "形容信守承諾，說話算數。" },
+            { id: 5, week: 1, idiom: "入鄉隨俗", meaning: "比喻適應環境，隨遇而安。" },
+            // 第 2 週
+            { id: 6, week: 2, idiom: "千里迢迢", meaning: "形容路途非常遙遠。" },
+            { id: 7, week: 2, idiom: "千鈞一髮", meaning: "比喻非常危險。" },
+            { id: 8, week: 2, idiom: "千嬌百媚", meaning: "美好的容貌跟體態。" },
+            { id: 9, week: 2, idiom: "才疏學淺", meaning: "謙稱自己才識不足，學問淺薄。" },
+            { id: 10, week: 2, idiom: "不倫不類", meaning: "形容不像樣或不合格式。" },
+            // 第 3 週
+            { id: 11, week: 3, idiom: "井然有序", meaning: "條理分明而有秩序。" },
+            { id: 12, week: 3, idiom: "天旋地轉", meaning: "天地轉動，用以形容頭暈眼花。" },
+            { id: 13, week: 3, idiom: "心浮氣躁", meaning: "形容情緒不穩，容易使人動怒。" },
+            { id: 14, week: 3, idiom: "永垂不朽", meaning: "永遠流傳而不磨滅。" },
+            { id: 15, week: 3, idiom: "大同小異", meaning: "形容事物略有差異，但大致相同。" },
+            // 第 4 週
+            { id: 16, week: 4, idiom: "白頭偕老", meaning: "形容夫妻恩愛到老。" },
+            { id: 17, week: 4, idiom: "步履維艱", meaning: "形容走路非常吃力。" },
+            { id: 18, week: 4, idiom: "如膠似漆", meaning: "比喻感情親密、堅固。" },
+            { id: 19, week: 4, idiom: "有驚無險", meaning: "事情雖然有波折，但還算順利。" },
+            { id: 20, week: 4, idiom: "行將就木", meaning: "指年紀已大，壽命將盡。" },
+            // 第 5 週
+            { id: 21, week: 5, idiom: "冷眼旁觀", meaning: "形容漠不關心。" },
+            { id: 22, week: 5, idiom: "完璧歸趙", meaning: "比喻物歸原主。" },
+            { id: 23, week: 5, idiom: "扶老攜幼", meaning: "形容民眾成群結隊而行。" },
+            { id: 24, week: 5, idiom: "改邪歸正", meaning: "改掉不好的行為，走回正途。" },
+            { id: 25, week: 5, idiom: "言而無信", meaning: "說話不講信用。" },
+            // 第 6 週
+            { id: 26, week: 6, idiom: "供不應求", meaning: "供給不能滿足需求量。" },
+            { id: 27, week: 6, idiom: "周而復始", meaning: "循環不斷。" },
+            { id: 28, week: 6, idiom: "孟母三遷", meaning: "形容家長為教育子女，選擇良好的學習環境所花的苦心。" },
+            { id: 29, week: 6, idiom: "欣喜若狂", meaning: "形容高興到了極點。" },
+            { id: 30, week: 6, idiom: "盲人摸象", meaning: "比喻以偏概全，不能了解真相。" },
+            // 第 7 週
+            { id: 31, week: 7, idiom: "孤注一擲", meaning: "比喻危急時，投入全部力量，作最後的冒險。" },
+            { id: 32, week: 7, idiom: "亭亭玉立", meaning: "形容女子身材修長苗條，體態秀美的樣子。" },
+            { id: 33, week: 7, idiom: "怒髮衝冠", meaning: "形容盛怒的樣子。" },
+            { id: 34, week: 7, idiom: "恰如其分", meaning: "剛好符合分寸。形容做事、說話十分恰當。" },
+            { id: 35, week: 7, idiom: "枯木逢春", meaning: "比喻雖處於絕境卻重獲生機，或劣境突然轉好。" },
+            // 第 8 週
+            { id: 36, week: 8, idiom: "皇天不負苦心人", meaning: "形容老天有眼，絕不會辜負意志堅強與刻苦耐勞的人。" },
+            { id: 37, week: 8, idiom: "相依為命", meaning: "互相依靠，共同生活。" },
+            { id: 38, week: 8, idiom: "相映成趣", meaning: "互相襯托而更有趣意。" },
+            { id: 39, week: 8, idiom: "相敬如賓", meaning: "形容夫妻間相處融洽，互相敬愛。" },
+            { id: 40, week: 8, idiom: "飛黃騰達", meaning: "比喻在仕途或事業上很得志。" },
+            // 第 9 週
+            { id: 41, week: 9, idiom: "家徒四壁", meaning: "形容家境極為貧困。" },
+            { id: 42, week: 9, idiom: "家喻戶曉", meaning: "形容事情、名聲傳播極廣。" },
+            { id: 43, week: 9, idiom: "班門弄斧", meaning: "比喻在行家面前賣弄本事，不自量力。" },
+            { id: 44, week: 9, idiom: "舐犢情深", meaning: "比喻父母疼愛子女的慈愛與深情。" },
+            { id: 45, week: 9, idiom: "軒然大波", meaning: "比喻大的糾紛或風波。" },
+            // 第 10 週
+            { id: 46, week: 10, idiom: "骨瘦如柴", meaning: "形容非常消瘦的樣子。" },
+            { id: 47, week: 10, idiom: "鬥志昂揚", meaning: "奮發進取的意志。" },
+            { id: 48, week: 10, idiom: "從善如流", meaning: "比喻樂於接受別人好的意見。" },
+            { id: 49, week: 10, idiom: "推陳出新", meaning: "除去老舊的，創造出新的事物或方法。" },
+            { id: 50, week: 10, idiom: "殺氣騰騰", meaning: "形容氣勢凶狠。" },
+            // 第 11 週
+            { id: 51, week: 11, idiom: "淒風苦雨", meaning: "比喻悲慘的情況。" },
+            { id: 52, week: 11, idiom: "眾叛親離", meaning: "形容不得人心，處境孤立。" },
+            { id: 53, week: 11, idiom: "尋根究底", meaning: "詳究事物的底細。" },
+            { id: 54, week: 11, idiom: "循循善誘", meaning: "循序漸進的誘導。" },
+            { id: 55, week: 11, idiom: "惻隱之心", meaning: "同情憐憫之心。" },
+            // 第 12 週
+            { id: 56, week: 12, idiom: "晶瑩剔透", meaning: "光亮透明的樣子。" },
+            { id: 57, week: 12, idiom: "殘而不廢", meaning: "形容人不因身體上的缺陷，而更加奮發向上。" },
+            { id: 58, week: 12, idiom: "無所不在", meaning: "任何地方都存在。" },
+            { id: 59, week: 12, idiom: "無微不至", meaning: "每一個細微處都照顧到。形容非常精細周到。" },
+            { id: 60, week: 12, idiom: "無價之寶", meaning: "無法估量其價值的寶物。形容極為珍貴的東西。" }
+        ];
+
+        // ==========================================
+        // 應用程式狀態管理
+        // ==========================================
+        const STORAGE_WRONG_KEY = 'idiom_quiz_wrong_ids_v1';
+
+        let state = {
+            scope: 'all',               // 'all' | 'custom' | 'wrong'
+            selectedWeeks: [1, 2, 3],   // 預設自選週次
+            quizType: 'idiom-to-def',   // 'idiom-to-def' | 'def-to-idiom' | 'mixed'
+            questionCount: 10,          // 10 | 20 | 30 | 'all'
+            wrongIds: loadWrongIds(),   // 持久化錯題 ID 陣列
+            
+            // 測驗進行中狀態
+            questions: [],              // 本次生成的題目陣列
+            currentIndex: 0,
+            score: 0,
+            sessionWrongItems: [],      // 本次答錯的成語物件
+            answered: false,
+            autoNextTimer: null,
+            
+            // 複習模式狀態
+            hideMeanings: false
+        };
+
+        // 讀取 LocalStorage 錯題
+        function loadWrongIds() {
+            try {
+                const raw = localStorage.getItem(STORAGE_WRONG_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        // 儲存錯題至 LocalStorage
+        function saveWrongIds() {
+            try {
+                localStorage.setItem(STORAGE_WRONG_KEY, JSON.stringify(state.wrongIds));
+                updateWrongBadge();
+            } catch (e) {
+                // 忽略私密瀏覽限制
+            }
+        }
+
+        // 顯示柔和提示 Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // 洗牌演算法 (Fisher-Yates)
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // ==========================================
+        // 初始化與首頁控制
+        // ==========================================
+        function init() {
+            // 產生第 1~12 週按鈕
+            const weekGrid = document.getElementById('week-grid');
+            const filterSelect = document.getElementById('review-week-filter');
+            weekGrid.innerHTML = '';
+
+            for (let w = 1; w <= 12; w++) {
+                // 自選週次格子
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `week-btn-${w}`;
+                btn.textContent = `第 ${w} 週`;
+                btn.onclick = () => toggleWeek(w);
+                btn.className = 'btn-press py-2.5 px-2 rounded-xl border-2 text-sm font-bold transition-all';
+                weekGrid.appendChild(btn);
+
+                // 複習清單下拉選單
+                const opt = document.createElement('option');
+                opt.value = w;
+                opt.textContent = `第 ${w} 週`;
+                filterSelect.appendChild(opt);
+            }
+
+            updateHomeUI();
+            updateWrongBadge();
+        }
+
+        function updateWrongBadge() {
+            const badge = document.getElementById('wrong-count-badge');
+            if (badge) {
+                badge.textContent = state.wrongIds.length;
+            }
+        }
+
+        function setScope(scope) {
+            state.scope = scope;
+            document.getElementById('home-error-msg').classList.add('hidden');
+            updateHomeUI();
+        }
+
+        function toggleWeek(week) {
+            const idx = state.selectedWeeks.indexOf(week);
+            if (idx > -1) {
+                state.selectedWeeks.splice(idx, 1);
+            } else {
+                state.selectedWeeks.push(week);
+                state.selectedWeeks.sort((a, b) => a - b);
+            }
+            updateWeekButtonsUI();
+        }
+
+        function selectAllWeeks(selectAll) {
+            state.selectedWeeks = selectAll ? [1,2,3,4,5,6,7,8,9,10,11,12] : [];
+            updateWeekButtonsUI();
+        }
+
+        function setQuizType(type) {
+            state.quizType = type;
+            updateHomeUI();
+        }
+
+        function setQuestionCount(count) {
+            state.questionCount = count;
+            updateHomeUI();
+        }
+
+        function updateWeekButtonsUI() {
+            for (let w = 1; w <= 12; w++) {
+                const btn = document.getElementById(`week-btn-${w}`);
+                if (!btn) continue;
+                if (state.selectedWeeks.includes(w)) {
+                    btn.className = 'btn-press py-2.5 px-2 rounded-xl border-2 text-sm font-bold transition-all bg-sage-500 border-sage-500 text-white shadow-sm';
+                } else {
+                    btn.className = 'btn-press py-2.5 px-2 rounded-xl border-2 text-sm font-bold transition-all bg-white border-sage-100 text-inkLight hover:border-sage-500';
+                }
+            }
+        }
+
+        function updateHomeUI() {
+            // 範圍按鈕樣式
+            ['all', 'custom', 'wrong'].forEach(s => {
+                const el = document.getElementById(`scope-${s}`);
+                if (state.scope === s) {
+                    el.className = 'scope-btn btn-press p-3.5 rounded-2xl border-2 text-left transition-all bg-sage-50 border-sage-500 text-sage-700';
+                } else {
+                    el.className = 'scope-btn btn-press p-3.5 rounded-2xl border-2 text-left transition-all bg-white border-sage-100 text-ink hover:border-sage-300';
+                }
+            });
+
+            // 顯示/隱藏週次選擇器
+            const weekContainer = document.getElementById('week-selector-container');
+            if (state.scope === 'custom') {
+                weekContainer.classList.remove('hidden');
+                updateWeekButtonsUI();
+            } else {
+                weekContainer.classList.add('hidden');
+            }
+
+            // 題型按鈕樣式
+            ['idiom-to-def', 'def-to-idiom', 'mixed'].forEach(t => {
+                const el = document.getElementById(`type-${t}`);
+                if (state.quizType === t) {
+                    el.className = 'type-btn btn-press p-3.5 rounded-2xl border-2 text-center sm:text-left transition-all bg-sage-50 border-sage-500 text-sage-700';
+                } else {
+                    el.className = 'type-btn btn-press p-3.5 rounded-2xl border-2 text-center sm:text-left transition-all bg-white border-sage-100 text-ink hover:border-sage-300';
+                }
+            });
+
+            // 題數按鈕樣式
+            [10, 20, 30, 'all'].forEach(c => {
+                const el = document.getElementById(`count-${c}`);
+                if (state.questionCount === c) {
+                    el.className = 'count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all bg-sage-50 border-sage-500 text-sage-700';
+                } else {
+                    el.className = 'count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all bg-white border-sage-100 text-ink hover:border-sage-300';
+                }
+            });
+        }
+
+        // 切換視圖
+        function switchView(viewName) {
+            if (state.autoNextTimer) {
+                clearTimeout(state.autoNextTimer);
+                state.autoNextTimer = null;
+            }
+            ['home', 'quiz', 'result', 'review'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+            });
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            updateWrongBadge();
+            switchView('home');
+        }
+
+        // ==========================================
+        // 測驗邏輯
+        // ==========================================
+        function getCandidateItems() {
+            if (state.scope === 'all') {
+                return [...IDIOM_DATA];
+            } else if (state.scope === 'custom') {
+                return IDIOM_DATA.filter(item => state.selectedWeeks.includes(item.week));
+            } else if (state.scope === 'wrong') {
+                return IDIOM_DATA.filter(item => state.wrongIds.includes(item.id));
+            }
+            return [...IDIOM_DATA];
+        }
+
+        function startQuiz(customItems = null) {
+            const errorEl = document.getElementById('home-error-msg');
+            errorEl.classList.add('hidden');
+
+            let pool = customItems ? [...customItems] : getCandidateItems();
+
+            if (pool.length === 0) {
+                if (state.scope === 'custom') {
+                    errorEl.textContent = '請至少勾選 1 個週次再開始測驗喔！';
+                } else if (state.scope === 'wrong') {
+                    errorEl.textContent = '目前沒有錯題紀錄，太棒了！請先選擇其他範圍測驗。';
+                }
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            pool = shuffle(pool);
+            if (!customItems && state.questionCount !== 'all') {
+                pool = pool.slice(0, Math.min(state.questionCount, pool.length));
+            }
+
+            // 建立題目與 4 個選項
+            state.questions = pool.map(target => {
+                let qType = state.quizType;
+                if (qType === 'mixed') {
+                    qType = Math.random() < 0.5 ? 'idiom-to-def' : 'def-to-idiom';
+                }
+
+                // 從全體題庫隨機挑選 3 個干擾項
+                const others = shuffle(IDIOM_DATA.filter(item => item.id !== target.id)).slice(0, 3);
+                const options = shuffle([target, ...others]);
+
+                return {
+                    target,
+                    qType,
+                    options
+                };
+            });
+
+            state.currentIndex = 0;
+            state.score = 0;
+            state.sessionWrongItems = [];
+            state.answered = false;
+
+            switchView('quiz');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = state.questions[state.currentIndex];
+            const total = state.questions.length;
+            state.answered = false;
+
+            // 更新進度列
+            document.getElementById('quiz-progress-text').textContent = `第 ${state.currentIndex + 1} / ${total} 題`;
+            document.getElementById('quiz-week-badge').textContent = `第 ${q.target.week} 週`;
+            document.getElementById('quiz-score-text').textContent = `答對：${state.score}`;
+            const pct = ((state.currentIndex + 1) / total) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+            // 題目顯示
+            const promptLabel = document.getElementById('quiz-prompt-label');
+            const questionText = document.getElementById('quiz-question-text');
+
+            if (q.qType === 'idiom-to-def') {
+                promptLabel.textContent = '請問這個成語的意思是？';
+                questionText.textContent = q.target.idiom;
+                questionText.className = 'text-3xl sm:text-5xl font-black text-ink tracking-widest py-3 leading-snug';
+            } else {
+                promptLabel.textContent = '請問下列字義指的是哪個成語？';
+                questionText.textContent = q.target.meaning;
+                questionText.className = 'text-xl sm:text-2xl font-bold text-ink py-3 leading-relaxed';
+            }
+
+            // 渲染 4 個選項
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `opt-btn-${opt.id}`;
+                btn.onclick = () => selectAnswer(opt.id);
+                btn.className = 'btn-press w-full p-4 sm:p-5 rounded-2xl bg-card border-2 border-sage-100 hover:border-sage-500 text-left flex items-center gap-3.5 soft-shadow transition-all';
+                
+                const textContent = q.qType === 'idiom-to-def' ? opt.meaning : opt.idiom;
+                const textClass = q.qType === 'idiom-to-def' ? 'text-base sm:text-lg font-medium leading-snug' : 'text-xl sm:text-2xl font-bold tracking-wider';
+
+                btn.innerHTML = `
+                    <span class="w-9 h-9 rounded-xl bg-sage-50 text-sage-700 font-black flex items-center justify-center shrink-0 border border-sage-100">${labels[idx]}</span>
+                    <span class="text-ink ${textClass}">${textContent}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // 隱藏回饋區
+            document.getElementById('quiz-feedback-area').classList.add('hidden');
+        }
+
+        function selectAnswer(selectedId) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const q = state.questions[state.currentIndex];
+            const isCorrect = selectedId === q.target.id;
+
+            // 鎖定所有按鈕並標示顏色
+            q.options.forEach(opt => {
+                const btn = document.getElementById(`opt-btn-${opt.id}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:border-sage-500', 'btn-press');
+
+                if (opt.id === q.target.id) {
+                    // 正確答案標綠
+                    btn.className = 'w-full p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-correct text-left flex items-center gap-3.5 soft-shadow transition-all';
+                    btn.querySelector('span:first-child').className = 'w-9 h-9 rounded-xl bg-correct text-white font-black flex items-center justify-center shrink-0';
+                } else if (opt.id === selectedId && !isCorrect) {
+                    // 選錯的標紅
+                    btn.className = 'w-full p-4 sm:p-5 rounded-2xl bg-red-50 border-2 border-wrong text-left flex items-center gap-3.5 soft-shadow transition-all';
+                    btn.querySelector('span:first-child').className = 'w-9 h-9 rounded-xl bg-wrong text-white font-black flex items-center justify-center shrink-0';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // 更新回饋與錯題紀錄
+            const feedbackArea = document.getElementById('quiz-feedback-area');
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            const feedbackTitle = document.getElementById('quiz-feedback-title');
+            const feedbackDetail = document.getElementById('quiz-feedback-detail');
+            const nextBtn = document.getElementById('next-question-btn');
+
+            if (isCorrect) {
+                state.score++;
+                document.getElementById('quiz-score-text').textContent = `答對：${state.score}`;
+                feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-correct bg-emerald-50 flex flex-col sm:flex-row items-center justify-between gap-4';
+                feedbackTitle.textContent = '✨ 太棒了，答對了！';
+                feedbackTitle.className = 'font-black text-lg text-correct';
+                feedbackDetail.textContent = `${q.target.idiom}：${q.target.meaning}`;
+
+                // 若在錯題本中答對，則移除錯題紀錄
+                const wrongIdx = state.wrongIds.indexOf(q.target.id);
+                if (wrongIdx > -1) {
+                    state.wrongIds.splice(wrongIdx, 1);
+                    saveWrongIds();
+                }
+            } else {
+                state.sessionWrongItems.push(q.target);
+                feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-wrong bg-red-50 flex flex-col sm:flex-row items-center justify-between gap-4';
+                feedbackTitle.textContent = '💡 沒關係，記下來就好！';
+                feedbackTitle.className = 'font-black text-lg text-wrong';
+                feedbackDetail.textContent = `正確答案 — ${q.target.idiom}：${q.target.meaning}`;
+
+                // 加入錯題紀錄
+                if (!state.wrongIds.includes(q.target.id)) {
+                    state.wrongIds.push(q.target.id);
+                    saveWrongIds();
+                }
+            }
+
+            nextBtn.textContent = (state.currentIndex + 1 === state.questions.length) ? '查看成績 →' : '下一題 →';
+            feedbackArea.classList.remove('hidden');
+
+            // 支援自動跳題
+            if (document.getElementById('auto-next-toggle').checked) {
+                state.autoNextTimer = setTimeout(() => {
+                    nextQuestion();
+                }, isCorrect ? 1000 : 2200);
+            }
+        }
+
+        function nextQuestion() {
+            if (state.autoNextTimer) {
+                clearTimeout(state.autoNextTimer);
+                state.autoNextTimer = null;
+            }
+            if (state.currentIndex + 1 < state.questions.length) {
+                state.currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // ==========================================
+        // 結算頁面
+        // ==========================================
+        function showResult() {
+            const total = state.questions.length;
+            const correct = state.score;
+            const accuracy = Math.round((correct / total) * 100);
+
+            document.getElementById('result-total').textContent = total;
+            document.getElementById('result-correct').textContent = correct;
+            document.getElementById('result-accuracy').textContent = `${accuracy}%`;
+
+            const emojiEl = document.getElementById('result-emoji');
+            if (accuracy === 100) emojiEl.textContent = '🏆';
+            else if (accuracy >= 80) emojiEl.textContent = '🎉';
+            else if (accuracy >= 60) emojiEl.textContent = '💪';
+            else emojiEl.textContent = '📚';
+
+            const wrongSection = document.getElementById('result-wrong-section');
+            const wrongList = document.getElementById('result-wrong-list');
+            const btnRetryWrong = document.getElementById('btn-retry-wrong');
+
+            if (state.sessionWrongItems.length > 0) {
+                wrongSection.classList.remove('hidden');
+                btnRetryWrong.classList.remove('hidden');
+                document.getElementById('result-wrong-count').textContent = state.sessionWrongItems.length;
+                wrongList.innerHTML = '';
+
+                state.sessionWrongItems.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'p-4 rounded-2xl bg-paper border border-sage-100 flex flex-col sm:flex-row sm:items-center gap-2';
+                    div.innerHTML = `
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-2 py-0.5 rounded-lg bg-terra-100 text-terra-600 text-xs font-bold">第 ${item.week} 週</span>
+                            <span class="text-lg font-black text-ink">${item.idiom}</span>
+                        </div>
+                        <div class="text-sm text-inkLight sm:ml-2">${item.meaning}</div>
+                    `;
+                    wrongList.appendChild(div);
+                });
+            } else {
+                wrongSection.classList.add('hidden');
+                btnRetryWrong.classList.add('hidden');
+            }
+
+            switchView('result');
+        }
+
+        function retryWrongQuestions() {
+            if (state.sessionWrongItems.length > 0) {
+                startQuiz(state.sessionWrongItems);
+            }
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        // ==========================================
+        // 成語複習清單 / 字卡模式
+        // ==========================================
+        function openReviewMode() {
+            renderReviewList();
+            switchView('review');
+        }
+
+        function toggleAllMeanings() {
+            state.hideMeanings = !state.hideMeanings;
+            const btn = document.getElementById('toggle-meaning-btn');
+            btn.textContent = state.hideMeanings ? '顯示全部字義' : '隱藏字義（自我抽背）';
+            renderReviewList();
+        }
+
+        function renderReviewList() {
+            const weekVal = document.getElementById('review-week-filter').value;
+            const keyword = document.getElementById('review-search-input').value.trim().toLowerCase();
+            const container = document.getElementById('review-list-container');
+            container.innerHTML = '';
+
+            let filtered = IDIOM_DATA;
+            if (weekVal !== 'all') {
+                filtered = filtered.filter(item => item.week === Number(weekVal));
+            }
+            if (keyword) {
+                filtered = filtered.filter(item => 
+                    item.idiom.includes(keyword) || item.meaning.includes(keyword)
+                );
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-inkLight font-bold">
+                        找不到符合「${keyword}」的成語喔！
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const isWrong = state.wrongIds.includes(item.id);
+                const card = document.createElement('div');
+                card.className = 'bg-card rounded-2xl p-4 sm:p-5 soft-shadow border border-sage-100 flex flex-col gap-2 cursor-pointer transition-all hover:border-sage-500';
+                
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-lg bg-sage-100 text-sage-700 text-xs font-bold">第 ${item.week} 週</span>
+                            ${isWrong ? '<span class="px-2 py-0.5 rounded-lg bg-red-50 text-wrong text-xs font-bold">常錯</span>' : ''}
+                        </div>
+                        <span class="text-xs text-inkLight">#${item.id}</span>
+                    </div>
+                    <div class="text-xl font-black text-ink tracking-wide">${item.idiom}</div>
+                    <div class="meaning-text text-sm text-inkLight leading-relaxed ${state.hideMeanings ? 'blur-sm select-none hover:blur-none transition-all' : ''}">
+                        ${item.meaning}
+                    </div>
+                `;
+
+                // 點擊字卡切換單張模糊顯示
+                card.onclick = () => {
+                    if (state.hideMeanings) {
+                        const m = card.querySelector('.meaning-text');
+                        m.classList.toggle('blur-sm');
+                        m.classList.toggle('select-none');
+                    }
+                };
+
+                container.appendChild(card);
+            });
+        }
+
+        // 啟動初始化
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
