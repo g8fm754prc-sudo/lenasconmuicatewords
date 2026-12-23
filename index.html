@@ -3,975 +3,2319 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>聯絡簿成語字義測驗</title>
-    <!-- 載入 Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 載入 Noto Sans TC 字體 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                    },
-                    colors: {
-                        paper: '#FAF7F2',       // 溫暖米白底色
-                        card: '#FFFFFF',        // 卡片純白
-                        ink: '#2C332E',         // 深灰綠文字
-                        inkLight: '#636E66',    // 次要文字
-                        sage: {
-                            50: '#F2F6F3',
-                            100: '#E1EAE3',
-                            500: '#6B8E78',     // 鼠尾草綠主色
-                            600: '#557561',
-                            700: '#425C4C',
-                        },
-                        terra: {
-                            50: '#FCF5F0',
-                            100: '#F6E4D8',
-                            500: '#D98254',     // 暖橘點綴色
-                            600: '#C26B3E',
-                        },
-                        correct: '#4E8C62',
-                        wrong: '#C9564E',
-                    }
-                }
-            }
-        }
-    </script>
-
+    <title>聯絡簿成語字義與注音測驗</title>
     <style>
-        body {
-            background-color: #FAF7F2;
-            color: #2C332E;
+        /* ==========================================
+           冬日書卷莫蘭迪風格設計變數與基礎樣式
+           ========================================== */
+        :root {
+            --bg-fallback: #EDF4F8;
+            --card-bg: rgba(255, 255, 255, 0.90);
+            --card-bg-solid: #FFFFFF;
+            --text-ink: #24343B;
+            --text-light: #5A6D75;
+            --winter-blue: #4E7F9E;
+            --winter-blue-dark: #3B647F;
+            --winter-soft: #EBF3F8;
+            --winter-border: #C9DCE8;
+            --terra: #C46F5A;
+            --terra-dark: #A95946;
+            --terra-soft: #FBF0ED;
+            --terra-border: #E8CBC4;
+            --correct: #3F825A;
+            --correct-bg: #EBF5EE;
+            --wrong: #C44D47;
+            --wrong-bg: #FCEDED;
+            --shadow: 0 8px 26px -6px rgba(36, 52, 59, 0.12), 0 2px 6px -2px rgba(36, 52, 59, 0.06);
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
-        /* 柔和陰影 */
-        .soft-shadow {
-            box-shadow: 0 8px 24px -6px rgba(44, 51, 46, 0.08), 0 2px 6px -2px rgba(44, 51, 46, 0.04);
+
+        body {
+            margin: 0;
+            font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-fallback);
+            background-image: linear-gradient(180deg, rgba(235, 245, 252, 0.72), rgba(247, 250, 252, 0.80)),
+                              url("GEM_PHOTO_1B663246-D64B-41DD-83C4-B689FA9B8D9E_L0_001_recent_photo_EC6E1FD5-C87C-4CAA-B3B7-859F455D8FED.jpg");
+            background-size: cover;
+            background-position: center top;
+            background-attachment: fixed;
+            color: var(--text-ink);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
-        .btn-press {
-            transition: transform 0.1s ease, background-color 0.2s ease, border-color 0.2s ease;
+
+        button, input, select {
+            font-family: inherit;
         }
-        .btn-press:active {
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: transform 0.08s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        button:active {
             transform: scale(0.97);
         }
-        /* 淡入動畫 */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
+
+        .hidden {
+            display: none !important;
         }
-        .animate-fade-in {
-            animation: fadeIn 0.3s ease-out forwards;
+
+        /* ==========================================
+           頂部固定導覽列
+           ========================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--winter-border);
+            box-shadow: 0 2px 10px rgba(36, 52, 59, 0.05);
         }
-        /* 自訂捲軸 */
-        ::-webkit-scrollbar {
-            width: 6px;
+
+        .header-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
-        ::-webkit-scrollbar-track {
-            background: #FAF7F2;
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #D1D9D3;
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--winter-blue), #6A9FC0);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            box-shadow: 0 3px 8px rgba(78, 127, 158, 0.3);
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin: 0;
+            color: var(--text-ink);
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--winter-blue-dark);
+            background: var(--winter-soft);
+            border: 1.5px solid transparent;
+        }
+
+        .nav-btn:hover {
+            border-color: var(--winter-blue);
+        }
+
+        .nav-btn.active {
+            background: var(--winter-blue);
+            color: #FFFFFF;
+            box-shadow: 0 3px 8px rgba(78, 127, 158, 0.28);
+        }
+
+        /* ==========================================
+           主要內容容器與共用毛玻璃卡片
+           ========================================== */
+        .main-container {
+            flex: 1;
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 16px 48px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(201, 220, 232, 0.85);
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-ink);
+        }
+
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--winter-blue);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .step-badge.terra {
+            background: var(--terra);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 640px) {
+            .grid-3 { grid-template-columns: 1fr; }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .week-grid { grid-template-columns: repeat(3, 1fr); }
+            .brand-title { font-size: 16px; }
+            .nav-btn { padding: 7px 10px; font-size: 13px; }
+        }
+
+        .choice-btn {
+            padding: 13px 14px;
+            border-radius: 14px;
+            border: 2px solid var(--winter-border);
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--text-ink);
+            text-align: left;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .choice-btn:hover {
+            border-color: var(--winter-blue);
+        }
+
+        .choice-btn.active {
+            background: var(--winter-soft);
+            border-color: var(--winter-blue);
+            color: var(--winter-blue-dark);
+        }
+
+        .choice-btn .sub {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .week-btn {
+            padding: 9px 6px;
+            border-radius: 11px;
+            border: 2px solid var(--winter-border);
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-light);
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .week-btn.active {
+            background: var(--winter-blue);
+            border-color: var(--winter-blue);
+            color: #fff;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 22px;
+            border-radius: 14px;
+            background: var(--winter-blue);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(78, 127, 158, 0.28);
+        }
+
+        .btn-primary:hover {
+            background: var(--winter-blue-dark);
+        }
+
+        .btn-terra {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 12px;
+            background: var(--terra);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(196, 111, 90, 0.22);
+        }
+
+        .btn-terra:hover {
+            background: var(--terra-dark);
+        }
+
+        .btn-soft {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: var(--winter-soft);
+            color: var(--winter-blue-dark);
+            border: 1px solid var(--winter-border);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-soft:hover {
+            background: var(--winter-border);
+        }
+
+        .btn-danger-soft {
+            background: var(--wrong-bg);
+            color: var(--wrong);
+            border-color: #f0c9c6;
+        }
+
+        .btn-danger-soft:hover {
+            background: #f6d8d6;
+        }
+
+        .btn-ink {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 18px;
+            border-radius: 12px;
+            background: var(--text-ink);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .error-text {
+            color: var(--wrong);
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .input-field, .select-field {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--winter-border);
+            background: rgba(255, 255, 255, 0.96);
+            color: var(--text-ink);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .input-field:focus, .select-field:focus {
+            outline: none;
+            border-color: var(--winter-blue);
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 99px;
+            background: var(--terra-soft);
+            color: var(--terra-dark);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .pill-blue {
+            background: var(--winter-soft);
+            color: var(--winter-blue-dark);
+        }
+
+        /* ==========================================
+           測驗進行區與結果區
+           ========================================== */
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: var(--winter-soft);
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--winter-blue);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .question-prompt {
+            text-align: center;
+            padding: 28px 16px;
+        }
+
+        .question-text-big {
+            font-size: 40px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            margin: 14px 0;
+            color: var(--text-ink);
+        }
+
+        .question-text-def {
+            font-size: 22px;
+            font-weight: 800;
+            margin: 14px 0;
+            color: var(--text-ink);
+        }
+
+        .char-highlight {
+            display: inline-block;
+            padding: 0 8px;
+            margin: 0 2px;
+            border-radius: 10px;
+            background: var(--terra-soft);
+            color: var(--terra-dark);
+            border-bottom: 4px solid var(--terra);
+        }
+
+        .opt-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .opt-list.two-col {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .opt-btn {
+            width: 100%;
+            padding: 15px 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid var(--winter-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            box-shadow: 0 2px 6px rgba(36, 52, 59, 0.05);
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            border-color: var(--winter-blue);
+        }
+
+        .opt-btn.correct {
+            background: var(--correct-bg);
+            border-color: var(--correct);
+        }
+
+        .opt-btn.wrong {
+            background: var(--wrong-bg);
+            border-color: var(--wrong);
+        }
+
+        .opt-btn.dim {
+            opacity: 0.5;
+        }
+
+        .opt-label {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--winter-soft);
+            color: var(--winter-blue-dark);
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .opt-btn.correct .opt-label {
+            background: var(--correct);
+            color: #fff;
+        }
+
+        .opt-btn.wrong .opt-label {
+            background: var(--wrong);
+            color: #fff;
+        }
+
+        .opt-content {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-ink);
+        }
+
+        .opt-content.zhuyin {
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .feedback-box {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border: 2px solid transparent;
+        }
+
+        .feedback-box.ok {
+            background: var(--correct-bg);
+            border-color: var(--correct);
+        }
+
+        .feedback-box.bad {
+            background: var(--wrong-bg);
+            border-color: var(--wrong);
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 480px;
+            margin: 16px auto;
+        }
+
+        .stat-box {
+            background: var(--winter-soft);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 26px;
+            font-weight: 900;
+        }
+
+        /* ==========================================
+           複習字卡與錯題本區
+           ========================================== */
+        .flashcard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .flashcard-grid { grid-template-columns: 1fr; }
+        }
+
+        .flashcard {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid var(--winter-border);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(36, 52, 59, 0.05);
+            transition: border-color 0.2s;
+        }
+
+        .flashcard:hover {
+            border-color: var(--winter-blue);
+        }
+
+        .fc-zhuyin {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--winter-blue-dark);
+            margin-top: 6px;
+        }
+
+        .fc-idiom {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--text-ink);
+            margin: 2px 0 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .fc-meaning {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .blurred {
+            filter: blur(6px);
+            user-select: none;
+        }
+
+        /* ==========================================
+           A4 考卷製作區與史努比冬日背景預覽
+           ========================================== */
+        .blank-editor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 640px) {
+            .blank-editor-grid { grid-template-columns: 1fr; }
+        }
+
+        .blank-item-row {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--winter-border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .char-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .char-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1.5px solid var(--winter-border);
+            background: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-ink);
+        }
+
+        .char-btn.selected {
+            background: var(--terra-soft);
+            border-color: var(--terra);
+            color: var(--terra-dark);
+            font-weight: 900;
+        }
+
+        .dl-banner {
+            background: linear-gradient(135deg, rgba(251, 240, 237, 0.96), rgba(235, 243, 248, 0.96));
+            border: 2px solid var(--winter-border);
+            text-align: center;
+        }
+
+        .a4-wrapper {
+            background: rgba(201, 220, 232, 0.45);
+            border-radius: var(--radius);
+            padding: 20px;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .a4-sheet {
+            width: 100%;
+            max-width: 760px;
+            min-height: 1070px;
+            background-color: #FFFFFF;
+            color: #1F2933;
+            padding: 40px 42px;
+            box-shadow: 0 14px 36px rgba(36, 52, 59, 0.18);
+            border-radius: 6px;
+            position: relative;
+        }
+
+        /* 啟用史努比冬日雪景背景時，上方留白給雪地人物、下方留白給冰柱小屋 */
+        .a4-sheet.with-bg {
+            background-image: url("GEM_PHOTO_1B663246-D64B-41DD-83C4-B689FA9B8D9E_L0_001_recent_photo_EC6E1FD5-C87C-4CAA-B3B7-859F455D8FED.jpg");
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            padding: 295px 46px 145px 46px;
+        }
+
+        .a4-sheet.with-bg .a4-inner-box {
+            background: rgba(255, 255, 255, 0.84);
+            border-radius: 12px;
+            padding: 18px 22px;
+        }
+
+        .a4-header {
+            text-align: center;
+            border-bottom: 2px solid #24343B;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        .a4-title {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            margin: 0;
+        }
+
+        .a4-sub {
+            font-size: 12px;
+            color: #4A5D66;
+            margin: 4px 0 10px;
+        }
+
+        .a4-student-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            gap: 8px;
+        }
+
+        .a4-sec-title {
+            font-size: 14px;
+            font-weight: 800;
+            background: var(--winter-soft);
+            border-left: 4px solid var(--winter-blue);
+            padding: 6px 12px;
+            margin: 14px 0 10px;
+        }
+
+        .a4-sec-title.terra {
+            background: var(--terra-soft);
+            border-left-color: var(--terra);
+        }
+
+        .a4-fill-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px 20px;
+        }
+
+        @media (max-width: 640px) {
+            .a4-fill-grid { grid-template-columns: 1fr; }
+            .a4-sheet { padding: 20px 16px; }
+            .a4-sheet.with-bg { padding: 170px 16px 90px 16px; }
+        }
+
+        .a4-fill-item {
+            border-bottom: 1px dashed #CFD8DC;
+            padding-bottom: 7px;
+        }
+
+        .a4-blank-box {
+            display: inline-block;
+            width: 26px;
+            height: 26px;
+            border: 1.5px solid #24343B;
+            vertical-align: middle;
+            margin: 0 2px;
             border-radius: 3px;
+            background: #FFFFFF;
+        }
+
+        .a4-choice-item {
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #CFD8DC;
+            padding-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .a4-opts {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 3px 14px;
+            padding-left: 20px;
+            margin-top: 3px;
+            font-size: 12px;
+            color: #37474F;
+        }
+
+        .app-footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-ink);
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.72);
+            border-top: 1px solid var(--winter-border);
+        }
+
+        /* 提示訊息 Toast（取代 alert） */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-ink);
+            color: #FFFFFF;
+            padding: 11px 22px;
+            border-radius: 99px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* ==========================================
+           列印模式：僅列印 A4 考卷
+           ========================================== */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+            body {
+                background: #FFFFFF !important;
+            }
+            .app-header, .app-footer, #tab-quiz, #tab-review, #tab-wrong, #ws-controls, .dl-banner, .toast {
+                display: none !important;
+            }
+            .main-container {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            #tab-worksheet {
+                display: block !important;
+            }
+            .a4-wrapper {
+                padding: 0 !important;
+                background: none !important;
+            }
+            .a4-sheet {
+                max-width: 100% !important;
+                min-height: auto !important;
+                box-shadow: none !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased">
+<body>
 
-    <!-- 頂部導覽列 -->
-    <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-sage-100">
-        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
-            <button onclick="goHome()" class="flex items-center gap-2 text-left focus:outline-none group">
-                <div class="w-10 h-10 rounded-xl bg-sage-500 text-white flex items-center justify-center shadow-sm group-hover:bg-sage-600 transition-colors">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                    </svg>
-                </div>
+    <!-- 頂部固定導覽列 -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon">成</div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-bold text-ink leading-tight">成語字義測驗</h1>
-                    <p class="text-xs text-inkLight">聯絡簿 第 1～12 週（共 60 題）</p>
+                    <h1 class="brand-title">聯絡簿成語字義與注音測驗</h1>
+                    <p class="brand-sub">第 1～12 週（共 60 個成語）• 冬日雪景版</p>
                 </div>
-            </button>
-            
-            <div class="flex items-center gap-2">
-                <button id="header-review-btn" onclick="openReviewMode()" class="btn-press px-3 py-2 rounded-xl bg-sage-100 text-sage-700 text-sm font-bold hover:bg-sage-500 hover:text-white transition-colors flex items-center gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                    </svg>
-                    <span class="hidden sm:inline">複習清單</span>
-                    <span class="sm:hidden">字卡</span>
-                </button>
             </div>
+            <nav class="nav-tabs">
+                <button type="button" class="nav-btn active" data-action="switch-tab" data-tab="quiz">互動測驗</button>
+                <button type="button" class="nav-btn" data-action="switch-tab" data-tab="review">複習字卡</button>
+                <button type="button" class="nav-btn" data-action="switch-tab" data-tab="wrong">錯題本 (<span id="nav-wrong-count">0</span>)</button>
+                <button type="button" class="nav-btn" data-action="switch-tab" data-tab="worksheet">製作 A4 考卷</button>
+            </nav>
         </div>
     </header>
 
-    <!-- 主要內容容器 -->
-    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 sm:py-8">
+    <main class="main-container">
 
-        <!-- 視圖 1：首頁設定區 -->
-        <section id="view-home" class="animate-fade-in space-y-6">
-            <!-- 歡迎橫幅 -->
-            <div class="bg-card rounded-3xl p-5 sm:p-6 soft-shadow border border-sage-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div>
-                    <span class="inline-block px-3 py-1 rounded-full bg-terra-100 text-terra-600 text-xs font-bold mb-2">小學生互動學習</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-ink">準備好挑戰今天的成語了嗎？</h2>
-                    <p class="text-sm text-inkLight mt-1">選擇想練習的週次與題型，開始輕鬆記憶字義吧！</p>
-                </div>
-                <button onclick="openReviewMode()" class="btn-press w-full sm:w-auto px-5 py-3 rounded-2xl bg-terra-50 border border-terra-100 text-terra-600 font-bold text-sm hover:bg-terra-100 flex items-center justify-center gap-2 shrink-0">
-                    <span>📖</span> 瀏覽全部 60 個成語
-                </button>
-            </div>
-
-            <!-- 設定卡片 -->
-            <div class="bg-card rounded-3xl p-5 sm:p-7 soft-shadow border border-sage-100 space-y-6">
-                
-                <!-- 1. 測驗範圍 -->
-                <div>
-                    <h3 class="text-base font-bold text-ink flex items-center gap-2 mb-3">
-                        <span class="w-6 h-6 rounded-full bg-sage-500 text-white text-xs flex items-center justify-center">1</span>
-                        選擇測驗範圍
-                    </h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <button type="button" onclick="setScope('all')" id="scope-all" class="scope-btn btn-press p-3.5 rounded-2xl border-2 text-left transition-all">
-                            <div class="font-bold text-base">全部週次</div>
-                            <div class="text-xs opacity-75 mt-0.5">第 1～12 週（60 題）</div>
+        <!-- ==========================================
+             分頁一：互動測驗
+             ========================================== -->
+        <section id="tab-quiz">
+            <!-- 設定畫面 -->
+            <div id="quiz-setup-view">
+                <div class="card">
+                    <h2 class="section-title"><span class="step-badge">1</span> 選擇測驗範圍</h2>
+                    <div class="grid-3">
+                        <button type="button" class="choice-btn active" data-action="set-scope" data-scope="all">
+                            全部週次 (60 題)
+                            <span class="sub">第 1 週～第 12 週</span>
                         </button>
-                        <button type="button" onclick="setScope('custom')" id="scope-custom" class="scope-btn btn-press p-3.5 rounded-2xl border-2 text-left transition-all">
-                            <div class="font-bold text-base">自選週次</div>
-                            <div class="text-xs opacity-75 mt-0.5">可複選想練習的週次</div>
+                        <button type="button" class="choice-btn" data-action="set-scope" data-scope="custom">
+                            自選週次
+                            <span class="sub">自由勾選複數週次</span>
                         </button>
-                        <button type="button" onclick="setScope('wrong')" id="scope-wrong" class="scope-btn btn-press p-3.5 rounded-2xl border-2 text-left transition-all">
-                            <div class="font-bold text-base flex items-center justify-between">
-                                <span>錯題重練</span>
-                                <span id="wrong-count-badge" class="text-xs px-2 py-0.5 rounded-full bg-terra-100 text-terra-600">0</span>
-                            </div>
-                            <div class="text-xs opacity-75 mt-0.5">專攻曾經答錯的題目</div>
+                        <button type="button" class="choice-btn" data-action="set-scope" data-scope="wrong">
+                            錯題本重練 (<span id="setup-wrong-count">0</span>)
+                            <span class="sub">專攻曾經答錯的題目</span>
                         </button>
                     </div>
 
-                    <!-- 自選週次格子 (預設隱藏) -->
-                    <div id="week-selector-container" class="hidden mt-4 p-4 rounded-2xl bg-sage-50 border border-sage-100">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-sm font-bold text-sage-700">勾選要測驗的週次：</span>
-                            <div class="flex gap-2">
-                                <button type="button" onclick="selectAllWeeks(true)" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-sage-100 text-sage-700 font-bold hover:bg-sage-100">全選</button>
-                                <button type="button" onclick="selectAllWeeks(false)" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-sage-100 text-inkLight font-bold hover:bg-sage-100">清除</button>
+                    <div id="quiz-week-picker" class="hidden" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--winter-border);">
+                        <div class="toolbar" style="margin-bottom: 10px;">
+                            <span style="font-size: 13px; font-weight: 700; color: var(--text-light);">點選要練習的週次：</span>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="btn-soft" data-action="quiz-weeks-all">全選</button>
+                                <button type="button" class="btn-soft" data-action="quiz-weeks-clear">清除</button>
                             </div>
                         </div>
-                        <div id="week-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
-                            <!-- JS 動態產生第 1~12 週按鈕 -->
-                        </div>
+                        <div id="quiz-week-grid" class="week-grid"></div>
+                    </div>
+                    <p id="quiz-error-msg" class="error-text hidden"></p>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title"><span class="step-badge">2</span> 選擇測驗題型</h2>
+                    <div class="grid-2">
+                        <button type="button" class="choice-btn active" data-action="set-qtype" data-qtype="idiom-to-def">
+                            看成語選字義
+                            <span class="sub">顯示成語，選出正確解釋</span>
+                        </button>
+                        <button type="button" class="choice-btn" data-action="set-qtype" data-qtype="def-to-idiom">
+                            看字義選成語
+                            <span class="sub">顯示解釋，選出正確成語</span>
+                        </button>
+                        <button type="button" class="choice-btn" data-action="set-qtype" data-qtype="zhuyin">
+                            易錯字注音題
+                            <span class="sub">標記重點字，選出正確注音</span>
+                        </button>
+                        <button type="button" class="choice-btn" data-action="set-qtype" data-qtype="mixed">
+                            綜合測驗
+                            <span class="sub">字義＋注音隨機混合出題</span>
+                        </button>
                     </div>
                 </div>
 
-                <!-- 2. 題型模式 -->
-                <div>
-                    <h3 class="text-base font-bold text-ink flex items-center gap-2 mb-3">
-                        <span class="w-6 h-6 rounded-full bg-sage-500 text-white text-xs flex items-center justify-center">2</span>
-                        選擇題型模式
-                    </h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <button type="button" onclick="setQuizType('idiom-to-def')" id="type-idiom-to-def" class="type-btn btn-press p-3.5 rounded-2xl border-2 text-center sm:text-left transition-all">
-                            <div class="font-bold text-base">看成語選字義</div>
-                            <div class="text-xs opacity-75 mt-0.5">最常見的閱讀理解題型</div>
-                        </button>
-                        <button type="button" onclick="setQuizType('def-to-idiom')" id="type-def-to-idiom" class="type-btn btn-press p-3.5 rounded-2xl border-2 text-center sm:text-left transition-all">
-                            <div class="font-bold text-base">看字義選成語</div>
-                            <div class="text-xs opacity-75 mt-0.5">訓練反推與聯想能力</div>
-                        </button>
-                        <button type="button" onclick="setQuizType('mixed')" id="type-mixed" class="type-btn btn-press p-3.5 rounded-2xl border-2 text-center sm:text-left transition-all">
-                            <div class="font-bold text-base">混合出題</div>
-                            <div class="text-xs opacity-75 mt-0.5">兩種題型隨機交替</div>
-                        </button>
+                <div class="card">
+                    <h2 class="section-title"><span class="step-badge">3</span> 選擇測驗題數</h2>
+                    <div class="grid-4">
+                        <button type="button" class="choice-btn" style="text-align: center;" data-action="set-qcount" data-qcount="5">5 題</button>
+                        <button type="button" class="choice-btn active" style="text-align: center;" data-action="set-qcount" data-qcount="10">10 題</button>
+                        <button type="button" class="choice-btn" style="text-align: center;" data-action="set-qcount" data-qcount="20">20 題</button>
+                        <button type="button" class="choice-btn" style="text-align: center;" data-action="set-qcount" data-qcount="all">全部</button>
                     </div>
                 </div>
 
-                <!-- 3. 測驗題數 -->
-                <div>
-                    <h3 class="text-base font-bold text-ink flex items-center gap-2 mb-3">
-                        <span class="w-6 h-6 rounded-full bg-sage-500 text-white text-xs flex items-center justify-center">3</span>
-                        選擇題數
-                    </h3>
-                    <div class="grid grid-cols-4 gap-2 sm:gap-3">
-                        <button type="button" onclick="setQuestionCount(10)" id="count-10" class="count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all">10 題</button>
-                        <button type="button" onclick="setQuestionCount(20)" id="count-20" class="count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all">20 題</button>
-                        <button type="button" onclick="setQuestionCount(30)" id="count-30" class="count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all">30 題</button>
-                        <button type="button" onclick="setQuestionCount('all')" id="count-all" class="count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all">全部</button>
-                    </div>
-                </div>
-
-                <!-- 開始按鈕 -->
-                <div class="pt-2">
-                    <button type="button" onclick="startQuiz()" class="btn-press w-full py-4 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-black text-xl shadow-md flex items-center justify-center gap-2">
-                        <span>開始測驗</span>
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                        </svg>
-                    </button>
-                    <p id="home-error-msg" class="text-center text-wrong text-sm font-bold mt-2 hidden"></p>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button type="button" class="btn-primary" style="min-width: 240px; padding: 15px 28px; font-size: 16px;" data-action="start-quiz">開始測驗 →</button>
                 </div>
             </div>
-        </section>
 
-        <!-- 視圖 2：測驗進行區 -->
-        <section id="view-quiz" class="hidden animate-fade-in space-y-5">
-            <!-- 進度與分數列 -->
-            <div class="bg-card rounded-2xl p-4 soft-shadow border border-sage-100 space-y-3">
-                <div class="flex items-center justify-between text-sm font-bold">
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-lg bg-sage-100 text-sage-700" id="quiz-progress-text">第 1 / 10 題</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-terra-100 text-terra-600" id="quiz-week-badge">第 1 週</span>
+            <!-- 測驗進行畫面 -->
+            <div id="quiz-play-view" class="hidden">
+                <div class="card">
+                    <div class="quiz-meta">
+                        <span id="quiz-progress-text">第 1 / 10 題</span>
+                        <span id="quiz-week-pill" class="pill">第 1 週</span>
+                        <span id="quiz-score-text" style="color: var(--correct);">答對：0</span>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <span class="text-correct" id="quiz-score-text">答對：0</span>
-                        <label class="flex items-center gap-1.5 cursor-pointer select-none text-xs text-inkLight">
-                            <input type="checkbox" id="auto-next-toggle" class="w-4 h-4 accent-sage-500 rounded">
-                            <span>自動跳題</span>
+                    <div class="progress-track">
+                        <div id="quiz-progress-fill" class="progress-fill"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                        <button type="button" class="btn-soft" data-action="back-to-setup">← 結束返回</button>
+                        <label style="font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                            <input type="checkbox" id="auto-next-checkbox" style="width: 16px; height: 16px;">
+                            自動跳下一題
                         </label>
                     </div>
                 </div>
-                <div class="w-full h-2.5 bg-sage-50 rounded-full overflow-hidden">
-                    <div id="quiz-progress-bar" class="h-full bg-sage-500 transition-all duration-300 rounded-full" style="width: 10%;"></div>
+
+                <div class="card question-prompt">
+                    <div id="question-hint-label" class="pill pill-blue">請問這個成語的意思是？</div>
+                    <div id="question-main-text" class="question-text-big">才高八斗</div>
                 </div>
-            </div>
 
-            <!-- 題目卡片 -->
-            <div class="bg-card rounded-3xl p-6 sm:p-8 soft-shadow border border-sage-100 text-center space-y-3">
-                <div id="quiz-prompt-label" class="inline-block px-3 py-1 rounded-full bg-sage-50 text-sage-600 text-xs sm:text-sm font-bold">
-                    請問這個成語的意思是？
-                </div>
-                <h2 id="quiz-question-text" class="text-3xl sm:text-4xl font-black text-ink tracking-wide py-2 leading-snug">
-                    才高八斗
-                </h2>
-            </div>
+                <div id="quiz-options-container" class="opt-list"></div>
 
-            <!-- 4 個選項 -->
-            <div id="quiz-options-container" class="grid grid-cols-1 gap-3">
-                <!-- JS 動態產生選項按鈕 -->
-            </div>
-
-            <!-- 答題回饋與下一題 -->
-            <div id="quiz-feedback-area" class="hidden animate-fade-in">
-                <div id="quiz-feedback-box" class="rounded-2xl p-4 sm:p-5 border-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div class="text-center sm:text-left">
-                        <div id="quiz-feedback-title" class="font-black text-lg">答對了！</div>
-                        <div id="quiz-feedback-detail" class="text-sm mt-1"></div>
+                <div id="quiz-feedback-box" class="feedback-box hidden">
+                    <div>
+                        <div id="feedback-title" style="font-size: 18px; font-weight: 900;"></div>
+                        <div id="feedback-detail" style="font-size: 14px; margin-top: 4px;"></div>
                     </div>
-                    <button type="button" onclick="nextQuestion()" id="next-question-btn" class="btn-press w-full sm:w-auto px-6 py-3 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-base shrink-0">
-                        下一題 →
-                    </button>
+                    <button type="button" id="btn-next-q" class="btn-primary" data-action="next-question">下一題 →</button>
+                </div>
+            </div>
+
+            <!-- 測驗結算畫面 -->
+            <div id="quiz-result-view" class="hidden">
+                <div class="card" style="text-align: center; padding: 30px 20px;">
+                    <div id="result-emoji" style="font-size: 54px;">🎉</div>
+                    <h2 style="font-size: 26px; font-weight: 900; margin: 8px 0;">測驗完成！</h2>
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div style="font-size: 12px; color: var(--text-light); font-weight: 700;">總題數</div>
+                            <div id="res-total" class="stat-num">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div style="font-size: 12px; color: var(--text-light); font-weight: 700;">答對題數</div>
+                            <div id="res-correct" class="stat-num" style="color: var(--correct);">0</div>
+                        </div>
+                        <div class="stat-box" style="background: var(--terra-soft);">
+                            <div style="font-size: 12px; color: var(--terra-dark); font-weight: 700;">答對率</div>
+                            <div id="res-acc" class="stat-num" style="color: var(--terra-dark);">0%</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px;">
+                        <button type="button" id="btn-retry-session-wrong" class="btn-terra hidden" data-action="retry-session-wrong">重練本次錯題</button>
+                        <button type="button" class="btn-primary" data-action="start-quiz">再測一次</button>
+                        <button type="button" class="btn-soft" data-action="back-to-setup">回設定頁</button>
+                    </div>
+                </div>
+
+                <div id="result-wrong-card" class="card hidden">
+                    <h3 class="section-title">本次錯題複習 (<span id="res-wrong-count">0</span>)</h3>
+                    <div id="res-wrong-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
                 </div>
             </div>
         </section>
 
-        <!-- 視圖 3：結算頁面 -->
-        <section id="view-result" class="hidden animate-fade-in space-y-6">
-            <div class="bg-card rounded-3xl p-6 sm:p-8 soft-shadow border border-sage-100 text-center space-y-4">
-                <div id="result-emoji" class="text-6xl">🎉</div>
-                <h2 class="text-2xl sm:text-3xl font-black text-ink">測驗完成！</h2>
-                
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-md mx-auto pt-2">
-                    <div class="bg-sage-50 rounded-2xl p-3">
-                        <div class="text-xs text-inkLight font-bold">總題數</div>
-                        <div id="result-total" class="text-2xl font-black text-ink">10</div>
+        <!-- ==========================================
+             分頁二：複習字卡
+             ========================================== -->
+        <section id="tab-review" class="hidden">
+            <div class="card">
+                <div class="toolbar">
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                        <select id="review-week-filter" class="select-field">
+                            <option value="all">全部週次 (60)</option>
+                        </select>
+                        <input type="text" id="review-search" class="input-field" placeholder="搜尋成語、注音或字義...">
                     </div>
-                    <div class="bg-sage-50 rounded-2xl p-3">
-                        <div class="text-xs text-inkLight font-bold">答對題數</div>
-                        <div id="result-correct" class="text-2xl font-black text-correct">8</div>
-                    </div>
-                    <div class="col-span-2 sm:col-span-1 bg-terra-50 rounded-2xl p-3">
-                        <div class="text-xs text-terra-600 font-bold">答對率</div>
-                        <div id="result-accuracy" class="text-2xl font-black text-terra-600">80%</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <button type="button" id="btn-toggle-zhuyin" class="btn-soft" data-action="toggle-zhuyin">隱藏注音</button>
+                        <button type="button" id="btn-toggle-meaning" class="btn-soft" style="background: var(--terra-soft); color: var(--terra-dark); border-color: var(--terra-border);" data-action="toggle-meaning">隱藏字義</button>
                     </div>
                 </div>
-
-                <!-- 動作按鈕 -->
-                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-4">
-                    <button id="btn-retry-wrong" onclick="retryWrongQuestions()" class="btn-press hidden px-6 py-3.5 rounded-2xl bg-terra-500 hover:bg-terra-600 text-white font-bold text-base shadow-sm">
-                        一鍵重練錯題
-                    </button>
-                    <button onclick="restartQuiz()" class="btn-press px-6 py-3.5 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-base shadow-sm">
-                        再測一次
-                    </button>
-                    <button onclick="goHome()" class="btn-press px-6 py-3.5 rounded-2xl bg-sage-100 hover:bg-sage-500 hover:text-white text-sage-700 font-bold text-base">
-                        回到首頁
-                    </button>
-                </div>
+                <p style="font-size: 12px; color: var(--text-light); margin: 10px 0 0;">小提示：開啟「隱藏注音」或「隱藏字義」後，點擊單張字卡即可揭曉答案自我抽背！</p>
             </div>
-
-            <!-- 本次錯題清單 -->
-            <div id="result-wrong-section" class="bg-card rounded-3xl p-5 sm:p-6 soft-shadow border border-sage-100 space-y-4">
-                <h3 class="text-lg font-bold text-ink flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-wrong"></span>
-                    本次錯題複習 (<span id="result-wrong-count">0</span>)
-                </h3>
-                <div id="result-wrong-list" class="space-y-3">
-                    <!-- JS 動態填入 -->
-                </div>
-            </div>
+            <div id="review-grid" class="flashcard-grid"></div>
         </section>
 
-        <!-- 視圖 4：成語複習字卡 / 清單模式 -->
-        <section id="view-review" class="hidden animate-fade-in space-y-5">
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card p-4 rounded-2xl soft-shadow border border-sage-100">
-                <div class="flex items-center gap-2">
-                    <button onclick="goHome()" class="btn-press px-3 py-2 rounded-xl bg-sage-100 text-sage-700 font-bold text-sm hover:bg-sage-500 hover:text-white">
-                        ← 返回首頁
-                    </button>
-                    <h2 class="text-lg font-black text-ink ml-1">成語複習清單</h2>
+        <!-- ==========================================
+             分頁三：錯題本
+             ========================================== -->
+        <section id="tab-wrong" class="hidden">
+            <div class="card">
+                <div class="toolbar">
+                    <div>
+                        <h2 class="section-title" style="margin: 0;">我的錯題本（共 <span id="wrong-page-count" style="color: var(--wrong);">0</span> 題）</h2>
+                        <p style="font-size: 13px; color: var(--text-light); margin: 4px 0 0;">測驗答錯的成語會自動儲存在這裡，答對後會自動移出。</p>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <button type="button" class="btn-primary" data-action="start-wrong-quiz">開始錯題測驗</button>
+                        <button type="button" class="btn-soft btn-danger-soft" data-action="clear-all-wrong">🗑 清空錯題本</button>
+                    </div>
                 </div>
-                <div class="flex gap-2">
-                    <select id="review-week-filter" onchange="renderReviewList()" class="px-3 py-2 rounded-xl bg-paper border border-sage-100 text-sm font-bold text-ink focus:outline-none focus:border-sage-500">
-                        <option value="all">全部週次 (60)</option>
-                    </select>
-                    <input type="text" id="review-search-input" oninput="renderReviewList()" placeholder="搜尋成語或釋義..." class="flex-1 sm:w-48 px-3 py-2 rounded-xl bg-paper border border-sage-100 text-sm focus:outline-none focus:border-sage-500">
+            </div>
+            <div id="wrong-list-grid" class="flashcard-grid"></div>
+        </section>
+
+        <!-- ==========================================
+             分頁四：製作 A4 考卷
+             ========================================== -->
+        <section id="tab-worksheet" class="hidden">
+            <div id="ws-controls">
+                <div class="card">
+                    <h2 class="section-title"><span class="step-badge terra">A4</span> 考卷基本設定</h2>
+                    <div class="grid-2" style="margin-bottom: 14px;">
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px;">考卷標題</label>
+                            <input type="text" id="ws-title" class="input-field" style="width: 100%;" value="聯絡簿成語測驗卷">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px;">選擇題題數（依範圍週次隨機）</label>
+                            <select id="ws-choice-count" class="select-field" style="width: 100%;">
+                                <option value="5" selected>5 題</option>
+                                <option value="8">8 題</option>
+                                <option value="10">10 題</option>
+                                <option value="12">12 題</option>
+                                <option value="15">15 題</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 14px;">
+                        <div class="toolbar" style="margin-bottom: 8px;">
+                            <span style="font-size: 13px; font-weight: 700;">範圍週次（可複選）：</span>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="btn-soft" data-action="ws-weeks-all">全選</button>
+                                <button type="button" class="btn-soft" data-action="ws-weeks-clear">清除</button>
+                            </div>
+                        </div>
+                        <div id="ws-week-grid" class="week-grid"></div>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; font-weight: 700; align-items: center;">
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                            <input type="checkbox" id="ws-enable-fill" checked>
+                            一、成語填空題
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                            <input type="checkbox" id="ws-enable-choice" checked>
+                            二、成語意思選擇題
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--winter-blue-dark);">
+                            <input type="checkbox" id="ws-use-bg" checked>
+                            使用史努比冬日雪景插畫背景
+                        </label>
+                        <button type="button" class="btn-soft" style="margin-left: auto;" data-action="ws-shuffle-choice">🔀 重抽選擇題</button>
+                    </div>
+                    <p id="ws-error-msg" class="error-text hidden"></p>
+                </div>
+
+                <!-- 自訂填空題管理區 -->
+                <div id="ws-blank-card" class="card">
+                    <div class="toolbar" style="margin-bottom: 10px;">
+                        <h3 class="section-title" style="margin: 0;">✎ 一、自訂「成語某字填空」題目（目前 <span id="ws-fill-count" style="color: var(--terra-dark);">0</span> 題）</h3>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                            <button type="button" class="btn-soft" data-action="ws-refill-random">🔀 重新隨機抽 5 題</button>
+                            <button type="button" class="btn-soft btn-danger-soft" data-action="ws-clear-fill">🗑 清空填空題</button>
+                        </div>
+                    </div>
+
+                    <!-- 手動新增成語到填空題 -->
+                    <div style="background: var(--winter-soft); border: 1px solid var(--winter-border); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+                        <div style="font-size: 13px; font-weight: 800; color: var(--winter-blue-dark); margin-bottom: 8px;">＋ 自由挑選成語加入填空題：</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                            <select id="ws-add-week" class="select-field">
+                                <option value="all">全部週次</option>
+                            </select>
+                            <select id="ws-add-idiom" class="select-field" style="flex: 1; min-width: 190px;"></select>
+                            <button type="button" class="btn-primary" style="padding: 9px 16px; font-size: 14px;" data-action="ws-add-fill-item">＋ 加入填空</button>
+                        </div>
+                        <p id="ws-add-msg" class="error-text hidden" style="margin: 6px 0 0;"></p>
+                    </div>
+
+                    <p style="font-size: 12px; color: var(--text-light); margin: 0 0 10px;">點擊任意一個國字即可切換挖空空格 (　)，點擊右側「刪除」可移除該題，即時同步更新下方 A4 預覽。</p>
+                    <div id="ws-blank-list" class="blank-editor-grid"></div>
                 </div>
             </div>
 
-            <div class="flex justify-end">
-                <button onclick="toggleAllMeanings()" id="toggle-meaning-btn" class="text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-terra-100 text-terra-600 hover:bg-terra-500 hover:text-white transition-colors">
-                    隱藏字義（自我抽背）
-                </button>
+            <!-- 顯眼的一鍵下載考卷圖檔區 -->
+            <div class="card dl-banner">
+                <div style="font-size: 15px; font-weight: 800; color: var(--text-ink); margin-bottom: 12px;">
+                    📄 A4 考卷已即時產生！點擊下方按鈕即可下載高解析度圖檔
+                </div>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+                    <button type="button" class="btn-primary" style="min-width: 220px;" data-action="ws-dl-question">⬇ 一鍵下載考卷圖檔 (PNG)</button>
+                    <button type="button" class="btn-terra" style="padding: 13px 20px; font-size: 15px;" data-action="ws-dl-answer">✅ 下載紅字解答卷 (PNG)</button>
+                    <button type="button" class="btn-ink" style="padding: 13px 20px; font-size: 15px;" data-action="ws-print">🖨 列印 / 另存 PDF</button>
+                </div>
             </div>
 
-            <div id="review-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <!-- JS 動態產生字卡 -->
+            <!-- A4 即時預覽區 -->
+            <div class="a4-wrapper">
+                <div id="a4-preview-sheet" class="a4-sheet with-bg"></div>
             </div>
         </section>
 
     </main>
 
-    <!-- 頁尾 -->
-    <footer class="py-4 text-center text-xs text-inkLight">
-        聯絡簿成語字義測驗 • 溫馨書卷風互動學習網頁
+    <footer class="app-footer">
+        聯絡簿成語字義與注音測驗 • 純原生離線可用 • 史努比冬日雪景版
     </footer>
 
-    <!-- 自訂提示訊息框（不使用 alert） -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-ink text-white text-sm font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
-        提示訊息
-    </div>
+    <div id="toast" class="toast"></div>
 
     <script>
-        // ==========================================
-        // 完整 60 個成語資料庫（第 1～12 週）
-        // ==========================================
-        const IDIOM_DATA = [
-            // 第 1 週
-            { id: 1, week: 1, idiom: "才高八斗", meaning: "比喻才學極高。" },
-            { id: 2, week: 1, idiom: "一波三折", meaning: "比喻事情進行曲折多變。" },
-            { id: 3, week: 1, idiom: "一意孤行", meaning: "指某人不接受勸告，固執己見，獨斷獨行。" },
-            { id: 4, week: 1, idiom: "一諾千金", meaning: "形容信守承諾，說話算數。" },
-            { id: 5, week: 1, idiom: "入鄉隨俗", meaning: "比喻適應環境，隨遇而安。" },
-            // 第 2 週
-            { id: 6, week: 2, idiom: "千里迢迢", meaning: "形容路途非常遙遠。" },
-            { id: 7, week: 2, idiom: "千鈞一髮", meaning: "比喻非常危險。" },
-            { id: 8, week: 2, idiom: "千嬌百媚", meaning: "美好的容貌跟體態。" },
-            { id: 9, week: 2, idiom: "才疏學淺", meaning: "謙稱自己才識不足，學問淺薄。" },
-            { id: 10, week: 2, idiom: "不倫不類", meaning: "形容不像樣或不合格式。" },
-            // 第 3 週
-            { id: 11, week: 3, idiom: "井然有序", meaning: "條理分明而有秩序。" },
-            { id: 12, week: 3, idiom: "天旋地轉", meaning: "天地轉動，用以形容頭暈眼花。" },
-            { id: 13, week: 3, idiom: "心浮氣躁", meaning: "形容情緒不穩，容易使人動怒。" },
-            { id: 14, week: 3, idiom: "永垂不朽", meaning: "永遠流傳而不磨滅。" },
-            { id: 15, week: 3, idiom: "大同小異", meaning: "形容事物略有差異，但大致相同。" },
-            // 第 4 週
-            { id: 16, week: 4, idiom: "白頭偕老", meaning: "形容夫妻恩愛到老。" },
-            { id: 17, week: 4, idiom: "步履維艱", meaning: "形容走路非常吃力。" },
-            { id: 18, week: 4, idiom: "如膠似漆", meaning: "比喻感情親密、堅固。" },
-            { id: 19, week: 4, idiom: "有驚無險", meaning: "事情雖然有波折，但還算順利。" },
-            { id: 20, week: 4, idiom: "行將就木", meaning: "指年紀已大，壽命將盡。" },
-            // 第 5 週
-            { id: 21, week: 5, idiom: "冷眼旁觀", meaning: "形容漠不關心。" },
-            { id: 22, week: 5, idiom: "完璧歸趙", meaning: "比喻物歸原主。" },
-            { id: 23, week: 5, idiom: "扶老攜幼", meaning: "形容民眾成群結隊而行。" },
-            { id: 24, week: 5, idiom: "改邪歸正", meaning: "改掉不好的行為，走回正途。" },
-            { id: 25, week: 5, idiom: "言而無信", meaning: "說話不講信用。" },
-            // 第 6 週
-            { id: 26, week: 6, idiom: "供不應求", meaning: "供給不能滿足需求量。" },
-            { id: 27, week: 6, idiom: "周而復始", meaning: "循環不斷。" },
-            { id: 28, week: 6, idiom: "孟母三遷", meaning: "形容家長為教育子女，選擇良好的學習環境所花的苦心。" },
-            { id: 29, week: 6, idiom: "欣喜若狂", meaning: "形容高興到了極點。" },
-            { id: 30, week: 6, idiom: "盲人摸象", meaning: "比喻以偏概全，不能了解真相。" },
-            // 第 7 週
-            { id: 31, week: 7, idiom: "孤注一擲", meaning: "比喻危急時，投入全部力量，作最後的冒險。" },
-            { id: 32, week: 7, idiom: "亭亭玉立", meaning: "形容女子身材修長苗條，體態秀美的樣子。" },
-            { id: 33, week: 7, idiom: "怒髮衝冠", meaning: "形容盛怒的樣子。" },
-            { id: 34, week: 7, idiom: "恰如其分", meaning: "剛好符合分寸。形容做事、說話十分恰當。" },
-            { id: 35, week: 7, idiom: "枯木逢春", meaning: "比喻雖處於絕境卻重獲生機，或劣境突然轉好。" },
-            // 第 8 週
-            { id: 36, week: 8, idiom: "皇天不負苦心人", meaning: "形容老天有眼，絕不會辜負意志堅強與刻苦耐勞的人。" },
-            { id: 37, week: 8, idiom: "相依為命", meaning: "互相依靠，共同生活。" },
-            { id: 38, week: 8, idiom: "相映成趣", meaning: "互相襯托而更有趣意。" },
-            { id: 39, week: 8, idiom: "相敬如賓", meaning: "形容夫妻間相處融洽，互相敬愛。" },
-            { id: 40, week: 8, idiom: "飛黃騰達", meaning: "比喻在仕途或事業上很得志。" },
-            // 第 9 週
-            { id: 41, week: 9, idiom: "家徒四壁", meaning: "形容家境極為貧困。" },
-            { id: 42, week: 9, idiom: "家喻戶曉", meaning: "形容事情、名聲傳播極廣。" },
-            { id: 43, week: 9, idiom: "班門弄斧", meaning: "比喻在行家面前賣弄本事，不自量力。" },
-            { id: 44, week: 9, idiom: "舐犢情深", meaning: "比喻父母疼愛子女的慈愛與深情。" },
-            { id: 45, week: 9, idiom: "軒然大波", meaning: "比喻大的糾紛或風波。" },
-            // 第 10 週
-            { id: 46, week: 10, idiom: "骨瘦如柴", meaning: "形容非常消瘦的樣子。" },
-            { id: 47, week: 10, idiom: "鬥志昂揚", meaning: "奮發進取的意志。" },
-            { id: 48, week: 10, idiom: "從善如流", meaning: "比喻樂於接受別人好的意見。" },
-            { id: 49, week: 10, idiom: "推陳出新", meaning: "除去老舊的，創造出新的事物或方法。" },
-            { id: 50, week: 10, idiom: "殺氣騰騰", meaning: "形容氣勢凶狠。" },
-            // 第 11 週
-            { id: 51, week: 11, idiom: "淒風苦雨", meaning: "比喻悲慘的情況。" },
-            { id: 52, week: 11, idiom: "眾叛親離", meaning: "形容不得人心，處境孤立。" },
-            { id: 53, week: 11, idiom: "尋根究底", meaning: "詳究事物的底細。" },
-            { id: 54, week: 11, idiom: "循循善誘", meaning: "循序漸進的誘導。" },
-            { id: 55, week: 11, idiom: "惻隱之心", meaning: "同情憐憫之心。" },
-            // 第 12 週
-            { id: 56, week: 12, idiom: "晶瑩剔透", meaning: "光亮透明的樣子。" },
-            { id: 57, week: 12, idiom: "殘而不廢", meaning: "形容人不因身體上的缺陷，而更加奮發向上。" },
-            { id: 58, week: 12, idiom: "無所不在", meaning: "任何地方都存在。" },
-            { id: 59, week: 12, idiom: "無微不至", meaning: "每一個細微處都照顧到。形容非常精細周到。" },
-            { id: 60, week: 12, idiom: "無價之寶", meaning: "無法估量其價值的寶物。形容極為珍貴的東西。" }
-        ];
+        (function () {
+            "use strict";
 
-        // ==========================================
-        // 應用程式狀態管理
-        // ==========================================
-        const STORAGE_WRONG_KEY = 'idiom_quiz_wrong_ids_v1';
+            var BG_IMAGE_SRC = "GEM_PHOTO_1B663246-D64B-41DD-83C4-B689FA9B8D9E_L0_001_recent_photo_EC6E1FD5-C87C-4CAA-B3B7-859F455D8FED.jpg";
+            var STORAGE_KEY = "idiom_quiz_wrong_v4";
 
-        let state = {
-            scope: 'all',               // 'all' | 'custom' | 'wrong'
-            selectedWeeks: [1, 2, 3],   // 預設自選週次
-            quizType: 'idiom-to-def',   // 'idiom-to-def' | 'def-to-idiom' | 'mixed'
-            questionCount: 10,          // 10 | 20 | 30 | 'all'
-            wrongIds: loadWrongIds(),   // 持久化錯題 ID 陣列
-            
-            // 測驗進行中狀態
-            questions: [],              // 本次生成的題目陣列
-            currentIndex: 0,
-            score: 0,
-            sessionWrongItems: [],      // 本次答錯的成語物件
-            answered: false,
-            autoNextTimer: null,
-            
-            // 複習模式狀態
-            hideMeanings: false
-        };
+            // ==========================================
+            // 完整 60 個成語題庫（第 1～12 週，含字義、標準注音與易錯字干擾項）
+            // ==========================================
+            var IDIOMS = [
+                // 第 1 週
+                { id: 1, week: 1, idiom: "才高八斗", zhuyin: "ㄘㄞˊ ㄍㄠ ㄅㄚ ㄉㄡˇ", meaning: "比喻才學極高。", targetIdx: 3, d: ["ㄉㄡˋ", "ㄉㄡ", "ㄊㄡˇ"] },
+                { id: 2, week: 1, idiom: "一波三折", zhuyin: "ㄧ ㄅㄛ ㄙㄢ ㄓㄜˊ", meaning: "比喻事情進行曲折多變。", targetIdx: 3, d: ["ㄓㄜ", "ㄕㄜˊ", "ㄓˋ"] },
+                { id: 3, week: 1, idiom: "一意孤行", zhuyin: "ㄧ ㄧˋ ㄍㄨ ㄒㄧㄥˊ", meaning: "指某人不接受勸告，固執己見，獨斷獨行。", targetIdx: 3, d: ["ㄏㄤˊ", "ㄒㄧㄥˋ", "ㄏㄤˋ"] },
+                { id: 4, week: 1, idiom: "一諾千金", zhuyin: "ㄧ ㄋㄨㄛˋ ㄑㄧㄢ ㄐㄧㄣ", meaning: "形容信守承諾，說話算數。", targetIdx: 1, d: ["ㄖㄨㄛˋ", "ㄋㄨㄛˊ", "ㄌㄨㄛˋ"] },
+                { id: 5, week: 1, idiom: "入鄉隨俗", zhuyin: "ㄖㄨˋ ㄒㄧㄤ ㄙㄨㄟˊ ㄙㄨˊ", meaning: "比喻適應環境，隨遇而安。", targetIdx: 3, d: ["ㄙㄨˋ", "ㄕㄨˊ", "ㄒㄩˊ"] },
+                // 第 2 週
+                { id: 6, week: 2, idiom: "千里迢迢", zhuyin: "ㄑㄧㄢ ㄌㄧˇ ㄊㄧㄠˊ ㄊㄧㄠˊ", meaning: "形容路途非常遙遠。", targetIdx: 2, d: ["ㄓㄠ", "ㄔㄠˊ", "ㄊㄧㄠˇ"] },
+                { id: 7, week: 2, idiom: "千鈞一髮", zhuyin: "ㄑㄧㄢ ㄐㄩㄣ ㄧ ㄈㄚˇ", meaning: "比喻非常危險。", targetIdx: 1, d: ["ㄐㄩㄣˋ", "ㄩㄣˊ", "ㄉㄧㄠˋ"] },
+                { id: 8, week: 2, idiom: "千嬌百媚", zhuyin: "ㄑㄧㄢ ㄐㄧㄠ ㄅㄞˇ ㄇㄟˋ", meaning: "美好的容貌跟體態。", targetIdx: 3, d: ["ㄇㄟˊ", "ㄇㄟˇ", "ㄇㄧˋ"] },
+                { id: 9, week: 2, idiom: "才疏學淺", zhuyin: "ㄘㄞˊ ㄕㄨ ㄒㄩㄝˊ ㄑㄧㄢˇ", meaning: "謙稱自己才識不足，學問淺薄。", targetIdx: 1, d: ["ㄕㄨˋ", "ㄙㄨ", "ㄕㄨˊ"] },
+                { id: 10, week: 2, idiom: "不倫不類", zhuyin: "ㄅㄨˋ ㄌㄨㄣˊ ㄅㄨˋ ㄌㄟˋ", meaning: "形容不像樣或不合格式。", targetIdx: 1, d: ["ㄌㄨㄣˇ", "ㄌㄨㄣˋ", "ㄌㄧㄣˊ"] },
+                // 第 3 週
+                { id: 11, week: 3, idiom: "井然有序", zhuyin: "ㄐㄧㄥˇ ㄖㄢˊ ㄧㄡˇ ㄒㄩˋ", meaning: "條理分明而有秩序。", targetIdx: 3, d: ["ㄒㄩˇ", "ㄒㄩˊ", "ㄕㄨˋ"] },
+                { id: 12, week: 3, idiom: "天旋地轉", zhuyin: "ㄊㄧㄢ ㄒㄩㄢˊ ㄉㄧˋ ㄓㄨㄢˇ", meaning: "天地轉動，用以形容頭暈眼花。", targetIdx: 3, d: ["ㄓㄨㄢˋ", "ㄓㄨㄢ", "ㄔㄨㄢˊ"] },
+                { id: 13, week: 3, idiom: "心浮氣躁", zhuyin: "ㄒㄧㄣ ㄈㄨˊ ㄑㄧˋ ㄗㄠˋ", meaning: "形容情緒不穩，容易使人動怒。", targetIdx: 3, d: ["ㄘㄠ", "ㄗㄠˇ", "ㄓㄠˋ"] },
+                { id: 14, week: 3, idiom: "永垂不朽", zhuyin: "ㄩㄥˇ ㄔㄨㄟˊ ㄅㄨˋ ㄒㄧㄡˇ", meaning: "永遠流傳而不磨滅。", targetIdx: 3, d: ["ㄒㄧㄡˋ", "ㄑㄧㄠˇ", "ㄒㄧㄡ"] },
+                { id: 15, week: 3, idiom: "大同小異", zhuyin: "ㄉㄚˋ ㄊㄨㄥˊ ㄒㄧㄠˇ ㄧˋ", meaning: "形容事物略有差異，但大致相同。", targetIdx: 3, d: ["ㄧˊ", "ㄧˇ", "ㄧ"] },
+                // 第 4 週
+                { id: 16, week: 4, idiom: "白頭偕老", zhuyin: "ㄅㄞˊ ㄊㄡˊ ㄒㄧㄝˊ ㄌㄠˇ", meaning: "形容夫妻恩愛到老。", targetIdx: 2, d: ["ㄐㄧㄝ", "ㄒㄧㄝˋ", "ㄐㄧㄝˊ"] },
+                { id: 17, week: 4, idiom: "步履維艱", zhuyin: "ㄅㄨˋ ㄌㄩˇ ㄨㄟˊ ㄐㄧㄢ", meaning: "形容走路非常吃力。", targetIdx: 1, d: ["ㄌㄧˇ", "ㄈㄨˋ", "ㄌㄩˋ"] },
+                { id: 18, week: 4, idiom: "如膠似漆", zhuyin: "ㄖㄨˊ ㄐㄧㄠ ㄙˋ ㄑㄧ", meaning: "比喻感情親密、堅固。", targetIdx: 3, d: ["ㄑㄧˋ", "ㄑㄧˊ", "ㄒㄧ"] },
+                { id: 19, week: 4, idiom: "有驚無險", zhuyin: "ㄧㄡˇ ㄐㄧㄥ ㄨˊ ㄒㄧㄢˇ", meaning: "事情雖然有波折，但還算順利。", targetIdx: 3, d: ["ㄒㄧㄢˋ", "ㄐㄧㄢˇ", "ㄌㄧㄢˇ"] },
+                { id: 20, week: 4, idiom: "行將就木", zhuyin: "ㄒㄧㄥˊ ㄐㄧㄤ ㄐㄧㄡˋ ㄇㄨˋ", meaning: "指年紀已大，壽命將盡。", targetIdx: 1, d: ["ㄐㄧㄤˋ", "ㄐㄧㄤˇ", "ㄑㄧㄤ"] },
+                // 第 5 週
+                { id: 21, week: 5, idiom: "冷眼旁觀", zhuyin: "ㄌㄥˇ ㄧㄢˇ ㄆㄤˊ ㄍㄨㄢ", meaning: "形容漠不關心。", targetIdx: 3, d: ["ㄍㄨㄢˋ", "ㄍㄨㄢˇ", "ㄎㄢˋ"] },
+                { id: 22, week: 5, idiom: "完璧歸趙", zhuyin: "ㄨㄢˊ ㄅㄧˋ ㄍㄨㄟ ㄓㄠˋ", meaning: "比喻物歸原主。", targetIdx: 3, d: ["ㄓㄠ", "ㄗㄠˋ", "ㄔㄠ"] },
+                { id: 23, week: 5, idiom: "扶老攜幼", zhuyin: "ㄈㄨˊ ㄌㄠˇ ㄒㄧㄝˊ ㄧㄡˋ", meaning: "形容民眾成群結隊而行。", targetIdx: 2, d: ["ㄒㄧ", "ㄐㄩㄢˋ", "ㄒㄧㄝˋ"] },
+                { id: 24, week: 5, idiom: "改邪歸正", zhuyin: "ㄍㄞˇ ㄒㄧㄝˊ ㄍㄨㄟ ㄓㄥˋ", meaning: "改掉不好的行為，走回正途。", targetIdx: 1, d: ["ㄧㄝˊ", "ㄒㄧㄝˋ", "ㄧㄚˊ"] },
+                { id: 25, week: 5, idiom: "言而無信", zhuyin: "ㄧㄢˊ ㄦˊ ㄨˊ ㄒㄧㄣˋ", meaning: "說話不講信用。", targetIdx: 3, d: ["ㄒㄧㄣ", "ㄒㄧㄥˋ", "ㄒㄧㄣˊ"] },
+                // 第 6 週
+                { id: 26, week: 6, idiom: "供不應求", zhuyin: "ㄍㄨㄥ ㄅㄨˋ ㄧㄥˋ ㄑㄧㄡˊ", meaning: "供給不能滿足需求量。", targetIdx: 0, d: ["ㄍㄨㄥˋ", "ㄍㄨㄥˇ", "ㄎㄨㄥ"] },
+                { id: 27, week: 6, idiom: "周而復始", zhuyin: "ㄓㄡ ㄦˊ ㄈㄨˋ ㄕˇ", meaning: "循環不斷。", targetIdx: 2, d: ["ㄈㄨˊ", "ㄈㄨˇ", "ㄈㄨ"] },
+                { id: 28, week: 6, idiom: "孟母三遷", zhuyin: "ㄇㄥˋ ㄇㄨˇ ㄙㄢ ㄑㄧㄢ", meaning: "形容家長為教育子女，選擇良好的學習環境所花的苦心。", targetIdx: 3, d: ["ㄑㄧㄢˊ", "ㄒㄧㄢ", "ㄑㄧㄢˋ"] },
+                { id: 29, week: 6, idiom: "欣喜若狂", zhuyin: "ㄒㄧㄣ ㄒㄧˇ ㄖㄨㄛˋ ㄎㄨㄤˊ", meaning: "形容高興到了極點。", targetIdx: 0, d: ["ㄒㄧㄥ", "ㄒㄧㄣˋ", "ㄑㄧㄣ"] },
+                { id: 30, week: 6, idiom: "盲人摸象", zhuyin: "ㄇㄤˊ ㄖㄣˊ ㄇㄛ ㄒㄧㄤˋ", meaning: "比喻以偏概全，不能了解真相。", targetIdx: 2, d: ["ㄇㄛˊ", "ㄇㄛˋ", "ㄇㄠ"] },
+                // 第 7 週
+                { id: 31, week: 7, idiom: "孤注一擲", zhuyin: "ㄍㄨ ㄓㄨˋ ㄧ ㄓˊ", meaning: "比喻危急時，投入全部力量，作最後的冒險。", targetIdx: 3, d: ["ㄓˋ", "ㄓㄥˋ", "ㄔˊ"] },
+                { id: 32, week: 7, idiom: "亭亭玉立", zhuyin: "ㄊㄧㄥˊ ㄊㄧㄥˊ ㄩˋ ㄌㄧˋ", meaning: "形容女子身材修長苗條，體態秀美的樣子。", targetIdx: 0, d: ["ㄊㄧㄥ", "ㄊㄧㄥˇ", "ㄉㄧㄥˋ"] },
+                { id: 33, week: 7, idiom: "怒髮衝冠", zhuyin: "ㄋㄨˋ ㄈㄚˇ ㄔㄨㄥ ㄍㄨㄢ", meaning: "形容盛怒的樣子。", targetIdx: 3, d: ["ㄍㄨㄢˋ", "ㄍㄨㄢˇ", "ㄎㄨㄢ"] },
+                { id: 34, week: 7, idiom: "恰如其分", zhuyin: "ㄑㄧㄚˋ ㄖㄨˊ ㄑㄧˊ ㄈㄣˋ", meaning: "剛好符合分寸。形容做事、說話十分恰當。", targetIdx: 3, d: ["ㄈㄣ", "ㄈㄣˇ", "ㄈㄣˊ"] },
+                { id: 35, week: 7, idiom: "枯木逢春", zhuyin: "ㄎㄨ ㄇㄨˋ ㄈㄥˊ ㄔㄨㄣ", meaning: "比喻雖處於絕境卻重獲生機，或劣境突然轉好。", targetIdx: 2, d: ["ㄈㄥ", "ㄈㄥˋ", "ㄆㄥˊ"] },
+                // 第 8 週
+                { id: 36, week: 8, idiom: "皇天不負苦心人", zhuyin: "ㄏㄨㄤˊ ㄊㄧㄢ ㄅㄨˋ ㄈㄨˋ ㄎㄨˇ ㄒㄧㄣ ㄖㄣˊ", meaning: "形容老天有眼，絕不會辜負意志堅強與刻苦耐勞的人。", targetIdx: 3, d: ["ㄈㄨˊ", "ㄈㄨˇ", "ㄈㄨ"] },
+                { id: 37, week: 8, idiom: "相依為命", zhuyin: "ㄒㄧㄤ ㄧ ㄨㄟˊ ㄇㄧㄥˋ", meaning: "互相依靠，共同生活。", targetIdx: 2, d: ["ㄨㄟˋ", "ㄨㄟˇ", "ㄨㄟ"] },
+                { id: 38, week: 8, idiom: "相映成趣", zhuyin: "ㄒㄧㄤ ㄧㄥˋ ㄔㄥˊ ㄑㄩˋ", meaning: "互相襯托而更有趣意。", targetIdx: 1, d: ["ㄧㄥ", "ㄧㄤ", "ㄧㄥˊ"] },
+                { id: 39, week: 8, idiom: "相敬如賓", zhuyin: "ㄒㄧㄤ ㄐㄧㄥˋ ㄖㄨˊ ㄅㄧㄣ", meaning: "形容夫妻間相處融洽，互相敬愛。", targetIdx: 3, d: ["ㄅㄧㄥ", "ㄅㄧㄣˋ", "ㄆㄧㄣ"] },
+                { id: 40, week: 8, idiom: "飛黃騰達", zhuyin: "ㄈㄟ ㄏㄨㄤˊ ㄊㄥˊ ㄉㄚˊ", meaning: "比喻在仕途或事業上很得志。", targetIdx: 2, d: ["ㄊㄥ", "ㄉㄥ", "ㄊㄥˋ"] },
+                // 第 9 週
+                { id: 41, week: 9, idiom: "家徒四壁", zhuyin: "ㄐㄧㄚ ㄊㄨˊ ㄙˋ ㄅㄧˋ", meaning: "形容家境極為貧困。", targetIdx: 1, d: ["ㄊㄨˇ", "ㄉㄨˊ", "ㄊㄨˋ"] },
+                { id: 42, week: 9, idiom: "家喻戶曉", zhuyin: "ㄐㄧㄚ ㄩˋ ㄏㄨˋ ㄒㄧㄠˇ", meaning: "形容事情、名聲傳播極廣。", targetIdx: 3, d: ["ㄒㄧㄠˋ", "ㄖㄠˊ", "ㄒㄧㄠ"] },
+                { id: 43, week: 9, idiom: "班門弄斧", zhuyin: "ㄅㄢ ㄇㄣˊ ㄋㄨㄥˋ ㄈㄨˇ", meaning: "比喻在行家面前賣弄本事，不自量力。", targetIdx: 3, d: ["ㄈㄨˋ", "ㄈㄨˊ", "ㄈㄨ"] },
+                { id: 44, week: 9, idiom: "舐犢情深", zhuyin: "ㄕˋ ㄉㄨˊ ㄑㄧㄥˊ ㄕㄣ", meaning: "比喻父母疼愛子女的慈愛與深情。", targetIdx: 0, d: ["ㄉㄧˇ", "ㄊㄧㄢˇ", "ㄕˊ"] },
+                { id: 45, week: 9, idiom: "軒然大波", zhuyin: "ㄒㄩㄢ ㄖㄢˊ ㄉㄚˋ ㄅㄛ", meaning: "比喻大的糾紛或風波。", targetIdx: 0, d: ["ㄒㄩㄢˊ", "ㄒㄧㄢ", "ㄍㄢ"] },
+                // 第 10 週
+                { id: 46, week: 10, idiom: "骨瘦如柴", zhuyin: "ㄍㄨˇ ㄕㄡˋ ㄖㄨˊ ㄔㄞˊ", meaning: "形容非常消瘦的樣子。", targetIdx: 3, d: ["ㄘㄞˊ", "ㄗˇ", "ㄔㄞˋ"] },
+                { id: 47, week: 10, idiom: "鬥志昂揚", zhuyin: "ㄉㄡˋ ㄓˋ ㄤˊ ㄧㄤˊ", meaning: "奮發進取的意志。", targetIdx: 2, d: ["ㄤˇ", "ㄧㄤˇ", "ㄤ"] },
+                { id: 48, week: 10, idiom: "從善如流", zhuyin: "ㄘㄨㄥˊ ㄕㄢˋ ㄖㄨˊ ㄌㄧㄡˊ", meaning: "比喻樂於接受別人好的意見。", targetIdx: 0, d: ["ㄗㄨㄥˋ", "ㄘㄨㄥ", "ㄘㄨㄥˇ"] },
+                { id: 49, week: 10, idiom: "推陳出新", zhuyin: "ㄊㄨㄟ ㄔㄣˊ ㄔㄨ ㄒㄧㄣ", meaning: "除去老舊的，創造出新的事物或方法。", targetIdx: 1, d: ["ㄔㄥˊ", "ㄔㄣˋ", "ㄓㄣˋ"] },
+                { id: 50, week: 10, idiom: "殺氣騰騰", zhuyin: "ㄕㄚ ㄑㄧˋ ㄊㄥˊ ㄊㄥˊ", meaning: "形容氣勢凶狠。", targetIdx: 0, d: ["ㄕㄚˋ", "ㄙㄚ", "ㄕㄚˊ"] },
+                // 第 11 週
+                { id: 51, week: 11, idiom: "淒風苦雨", zhuyin: "ㄑㄧ ㄈㄥ ㄎㄨˇ ㄩˇ", meaning: "比喻悲慘的情況。", targetIdx: 0, d: ["ㄑㄧˊ", "ㄑㄧˋ", "ㄐㄧ"] },
+                { id: 52, week: 11, idiom: "眾叛親離", zhuyin: "ㄓㄨㄥˋ ㄆㄢˋ ㄑㄧㄣ ㄌㄧˊ", meaning: "形容不得人心，處境孤立。", targetIdx: 1, d: ["ㄅㄢˋ", "ㄆㄢˊ", "ㄆㄢ"] },
+                { id: 53, week: 11, idiom: "尋根究底", zhuyin: "ㄒㄩㄣˊ ㄍㄣ ㄐㄧㄡ ㄉㄧˇ", meaning: "詳究事物的底細。", targetIdx: 2, d: ["ㄐㄧㄡˋ", "ㄐㄧㄡˇ", "ㄑㄧㄡˊ"] },
+                { id: 54, week: 11, idiom: "循循善誘", zhuyin: "ㄒㄩㄣˊ ㄒㄩㄣˊ ㄕㄢˋ ㄧㄡˋ", meaning: "循序漸進的誘導。", targetIdx: 3, d: ["ㄒㄧㄡˋ", "ㄧㄡˇ", "ㄧㄡˊ"] },
+                { id: 55, week: 11, idiom: "惻隱之心", zhuyin: "ㄘㄜˋ ㄧㄣˇ ㄓ ㄒㄧㄣ", meaning: "同情憐憫之心。", targetIdx: 0, d: ["ㄗㄜˊ", "ㄘㄜˊ", "ㄔㄜˋ"] },
+                // 第 12 週
+                { id: 56, week: 12, idiom: "晶瑩剔透", zhuyin: "ㄐㄧㄥ ㄧㄥˊ ㄊㄧ ㄊㄡˋ", meaning: "光亮透明的樣子。", targetIdx: 2, d: ["ㄊㄧˋ", "ㄊㄧˊ", "ㄧˋ"] },
+                { id: 57, week: 12, idiom: "殘而不廢", zhuyin: "ㄘㄢˊ ㄦˊ ㄅㄨˋ ㄈㄟˋ", meaning: "形容人不因身體上的缺陷，而更加奮發向上。", targetIdx: 0, d: ["ㄔㄢˊ", "ㄘㄢˇ", "ㄐㄧㄢ"] },
+                { id: 58, week: 12, idiom: "無所不在", zhuyin: "ㄨˊ ㄙㄨㄛˇ ㄅㄨˋ ㄗㄞˋ", meaning: "任何地方都存在。", targetIdx: 1, d: ["ㄕㄨㄛˇ", "ㄙㄨㄛ", "ㄙㄨㄛˋ"] },
+                { id: 59, week: 12, idiom: "無微不至", zhuyin: "ㄨˊ ㄨㄟˊ ㄅㄨˋ ㄓˋ", meaning: "每一個細微處都照顧到。形容非常精細周到。", targetIdx: 1, d: ["ㄨㄟ", "ㄨㄟˇ", "ㄨㄟˋ"] },
+                { id: 60, week: 12, idiom: "無價之寶", zhuyin: "ㄨˊ ㄐㄧㄚˋ ㄓ ㄅㄠˇ", meaning: "無法估量其價值的寶物。形容極為珍貴的東西。", targetIdx: 3, d: ["ㄅㄠˋ", "ㄅㄠ", "ㄆㄠˇ"] }
+            ];
 
-        // 讀取 LocalStorage 錯題
-        function loadWrongIds() {
-            try {
-                const raw = localStorage.getItem(STORAGE_WRONG_KEY);
-                return raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                return [];
-            }
-        }
+            // 應用程式狀態
+            var state = {
+                tab: "quiz",
+                scope: "all",
+                quizWeeks: [1, 2, 3],
+                qType: "idiom-to-def",
+                qCount: 10,
+                wrongIds: loadWrongIds(),
+                questions: [],
+                qIndex: 0,
+                score: 0,
+                answered: false,
+                sessionWrong: [],
+                autoTimer: null,
+                hideZhuyin: false,
+                hideMeaning: false,
+                wsWeeks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+                wsFillItems: [],
+                wsChoiceItems: [],
+                wsChoiceOpts: {},
+                wsBlankMap: {}
+            };
 
-        // 儲存錯題至 LocalStorage
-        function saveWrongIds() {
-            try {
-                localStorage.setItem(STORAGE_WRONG_KEY, JSON.stringify(state.wrongIds));
-                updateWrongBadge();
-            } catch (e) {
-                // 忽略私密瀏覽限制
-            }
-        }
-
-        // 顯示柔和提示 Toast
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.remove('opacity-0');
-            toast.classList.add('opacity-100');
-            setTimeout(() => {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0');
-            }, 2200);
-        }
-
-        // 洗牌演算法 (Fisher-Yates)
-        function shuffle(arr) {
-            const copy = [...arr];
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
-
-        // ==========================================
-        // 初始化與首頁控制
-        // ==========================================
-        function init() {
-            // 產生第 1~12 週按鈕
-            const weekGrid = document.getElementById('week-grid');
-            const filterSelect = document.getElementById('review-week-filter');
-            weekGrid.innerHTML = '';
-
-            for (let w = 1; w <= 12; w++) {
-                // 自選週次格子
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.id = `week-btn-${w}`;
-                btn.textContent = `第 ${w} 週`;
-                btn.onclick = () => toggleWeek(w);
-                btn.className = 'btn-press py-2.5 px-2 rounded-xl border-2 text-sm font-bold transition-all';
-                weekGrid.appendChild(btn);
-
-                // 複習清單下拉選單
-                const opt = document.createElement('option');
-                opt.value = w;
-                opt.textContent = `第 ${w} 週`;
-                filterSelect.appendChild(opt);
-            }
-
-            updateHomeUI();
-            updateWrongBadge();
-        }
-
-        function updateWrongBadge() {
-            const badge = document.getElementById('wrong-count-badge');
-            if (badge) {
-                badge.textContent = state.wrongIds.length;
-            }
-        }
-
-        function setScope(scope) {
-            state.scope = scope;
-            document.getElementById('home-error-msg').classList.add('hidden');
-            updateHomeUI();
-        }
-
-        function toggleWeek(week) {
-            const idx = state.selectedWeeks.indexOf(week);
-            if (idx > -1) {
-                state.selectedWeeks.splice(idx, 1);
-            } else {
-                state.selectedWeeks.push(week);
-                state.selectedWeeks.sort((a, b) => a - b);
-            }
-            updateWeekButtonsUI();
-        }
-
-        function selectAllWeeks(selectAll) {
-            state.selectedWeeks = selectAll ? [1,2,3,4,5,6,7,8,9,10,11,12] : [];
-            updateWeekButtonsUI();
-        }
-
-        function setQuizType(type) {
-            state.quizType = type;
-            updateHomeUI();
-        }
-
-        function setQuestionCount(count) {
-            state.questionCount = count;
-            updateHomeUI();
-        }
-
-        function updateWeekButtonsUI() {
-            for (let w = 1; w <= 12; w++) {
-                const btn = document.getElementById(`week-btn-${w}`);
-                if (!btn) continue;
-                if (state.selectedWeeks.includes(w)) {
-                    btn.className = 'btn-press py-2.5 px-2 rounded-xl border-2 text-sm font-bold transition-all bg-sage-500 border-sage-500 text-white shadow-sm';
-                } else {
-                    btn.className = 'btn-press py-2.5 px-2 rounded-xl border-2 text-sm font-bold transition-all bg-white border-sage-100 text-inkLight hover:border-sage-500';
-                }
-            }
-        }
-
-        function updateHomeUI() {
-            // 範圍按鈕樣式
-            ['all', 'custom', 'wrong'].forEach(s => {
-                const el = document.getElementById(`scope-${s}`);
-                if (state.scope === s) {
-                    el.className = 'scope-btn btn-press p-3.5 rounded-2xl border-2 text-left transition-all bg-sage-50 border-sage-500 text-sage-700';
-                } else {
-                    el.className = 'scope-btn btn-press p-3.5 rounded-2xl border-2 text-left transition-all bg-white border-sage-100 text-ink hover:border-sage-300';
-                }
-            });
-
-            // 顯示/隱藏週次選擇器
-            const weekContainer = document.getElementById('week-selector-container');
-            if (state.scope === 'custom') {
-                weekContainer.classList.remove('hidden');
-                updateWeekButtonsUI();
-            } else {
-                weekContainer.classList.add('hidden');
-            }
-
-            // 題型按鈕樣式
-            ['idiom-to-def', 'def-to-idiom', 'mixed'].forEach(t => {
-                const el = document.getElementById(`type-${t}`);
-                if (state.quizType === t) {
-                    el.className = 'type-btn btn-press p-3.5 rounded-2xl border-2 text-center sm:text-left transition-all bg-sage-50 border-sage-500 text-sage-700';
-                } else {
-                    el.className = 'type-btn btn-press p-3.5 rounded-2xl border-2 text-center sm:text-left transition-all bg-white border-sage-100 text-ink hover:border-sage-300';
-                }
-            });
-
-            // 題數按鈕樣式
-            [10, 20, 30, 'all'].forEach(c => {
-                const el = document.getElementById(`count-${c}`);
-                if (state.questionCount === c) {
-                    el.className = 'count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all bg-sage-50 border-sage-500 text-sage-700';
-                } else {
-                    el.className = 'count-btn btn-press py-3 rounded-2xl border-2 font-bold text-base transition-all bg-white border-sage-100 text-ink hover:border-sage-300';
-                }
-            });
-        }
-
-        // 切換視圖
-        function switchView(viewName) {
-            if (state.autoNextTimer) {
-                clearTimeout(state.autoNextTimer);
-                state.autoNextTimer = null;
-            }
-            ['home', 'quiz', 'result', 'review'].forEach(v => {
-                document.getElementById(`view-${v}`).classList.add('hidden');
-            });
-            document.getElementById(`view-${viewName}`).classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function goHome() {
-            updateWrongBadge();
-            switchView('home');
-        }
-
-        // ==========================================
-        // 測驗邏輯
-        // ==========================================
-        function getCandidateItems() {
-            if (state.scope === 'all') {
-                return [...IDIOM_DATA];
-            } else if (state.scope === 'custom') {
-                return IDIOM_DATA.filter(item => state.selectedWeeks.includes(item.week));
-            } else if (state.scope === 'wrong') {
-                return IDIOM_DATA.filter(item => state.wrongIds.includes(item.id));
-            }
-            return [...IDIOM_DATA];
-        }
-
-        function startQuiz(customItems = null) {
-            const errorEl = document.getElementById('home-error-msg');
-            errorEl.classList.add('hidden');
-
-            let pool = customItems ? [...customItems] : getCandidateItems();
-
-            if (pool.length === 0) {
-                if (state.scope === 'custom') {
-                    errorEl.textContent = '請至少勾選 1 個週次再開始測驗喔！';
-                } else if (state.scope === 'wrong') {
-                    errorEl.textContent = '目前沒有錯題紀錄，太棒了！請先選擇其他範圍測驗。';
-                }
-                errorEl.classList.remove('hidden');
-                return;
-            }
-
-            pool = shuffle(pool);
-            if (!customItems && state.questionCount !== 'all') {
-                pool = pool.slice(0, Math.min(state.questionCount, pool.length));
-            }
-
-            // 建立題目與 4 個選項
-            state.questions = pool.map(target => {
-                let qType = state.quizType;
-                if (qType === 'mixed') {
-                    qType = Math.random() < 0.5 ? 'idiom-to-def' : 'def-to-idiom';
-                }
-
-                // 從全體題庫隨機挑選 3 個干擾項
-                const others = shuffle(IDIOM_DATA.filter(item => item.id !== target.id)).slice(0, 3);
-                const options = shuffle([target, ...others]);
-
-                return {
-                    target,
-                    qType,
-                    options
-                };
-            });
-
-            state.currentIndex = 0;
-            state.score = 0;
-            state.sessionWrongItems = [];
-            state.answered = false;
-
-            switchView('quiz');
-            renderQuestion();
-        }
-
-        function renderQuestion() {
-            const q = state.questions[state.currentIndex];
-            const total = state.questions.length;
-            state.answered = false;
-
-            // 更新進度列
-            document.getElementById('quiz-progress-text').textContent = `第 ${state.currentIndex + 1} / ${total} 題`;
-            document.getElementById('quiz-week-badge').textContent = `第 ${q.target.week} 週`;
-            document.getElementById('quiz-score-text').textContent = `答對：${state.score}`;
-            const pct = ((state.currentIndex + 1) / total) * 100;
-            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
-
-            // 題目顯示
-            const promptLabel = document.getElementById('quiz-prompt-label');
-            const questionText = document.getElementById('quiz-question-text');
-
-            if (q.qType === 'idiom-to-def') {
-                promptLabel.textContent = '請問這個成語的意思是？';
-                questionText.textContent = q.target.idiom;
-                questionText.className = 'text-3xl sm:text-5xl font-black text-ink tracking-widest py-3 leading-snug';
-            } else {
-                promptLabel.textContent = '請問下列字義指的是哪個成語？';
-                questionText.textContent = q.target.meaning;
-                questionText.className = 'text-xl sm:text-2xl font-bold text-ink py-3 leading-relaxed';
-            }
-
-            // 渲染 4 個選項
-            const optionsContainer = document.getElementById('quiz-options-container');
-            optionsContainer.innerHTML = '';
-            const labels = ['A', 'B', 'C', 'D'];
-
-            q.options.forEach((opt, idx) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.id = `opt-btn-${opt.id}`;
-                btn.onclick = () => selectAnswer(opt.id);
-                btn.className = 'btn-press w-full p-4 sm:p-5 rounded-2xl bg-card border-2 border-sage-100 hover:border-sage-500 text-left flex items-center gap-3.5 soft-shadow transition-all';
-                
-                const textContent = q.qType === 'idiom-to-def' ? opt.meaning : opt.idiom;
-                const textClass = q.qType === 'idiom-to-def' ? 'text-base sm:text-lg font-medium leading-snug' : 'text-xl sm:text-2xl font-bold tracking-wider';
-
-                btn.innerHTML = `
-                    <span class="w-9 h-9 rounded-xl bg-sage-50 text-sage-700 font-black flex items-center justify-center shrink-0 border border-sage-100">${labels[idx]}</span>
-                    <span class="text-ink ${textClass}">${textContent}</span>
-                `;
-                optionsContainer.appendChild(btn);
-            });
-
-            // 隱藏回饋區
-            document.getElementById('quiz-feedback-area').classList.add('hidden');
-        }
-
-        function selectAnswer(selectedId) {
-            if (state.answered) return;
-            state.answered = true;
-
-            const q = state.questions[state.currentIndex];
-            const isCorrect = selectedId === q.target.id;
-
-            // 鎖定所有按鈕並標示顏色
-            q.options.forEach(opt => {
-                const btn = document.getElementById(`opt-btn-${opt.id}`);
-                btn.disabled = true;
-                btn.classList.remove('hover:border-sage-500', 'btn-press');
-
-                if (opt.id === q.target.id) {
-                    // 正確答案標綠
-                    btn.className = 'w-full p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-correct text-left flex items-center gap-3.5 soft-shadow transition-all';
-                    btn.querySelector('span:first-child').className = 'w-9 h-9 rounded-xl bg-correct text-white font-black flex items-center justify-center shrink-0';
-                } else if (opt.id === selectedId && !isCorrect) {
-                    // 選錯的標紅
-                    btn.className = 'w-full p-4 sm:p-5 rounded-2xl bg-red-50 border-2 border-wrong text-left flex items-center gap-3.5 soft-shadow transition-all';
-                    btn.querySelector('span:first-child').className = 'w-9 h-9 rounded-xl bg-wrong text-white font-black flex items-center justify-center shrink-0';
-                } else {
-                    btn.classList.add('opacity-50');
-                }
-            });
-
-            // 更新回饋與錯題紀錄
-            const feedbackArea = document.getElementById('quiz-feedback-area');
-            const feedbackBox = document.getElementById('quiz-feedback-box');
-            const feedbackTitle = document.getElementById('quiz-feedback-title');
-            const feedbackDetail = document.getElementById('quiz-feedback-detail');
-            const nextBtn = document.getElementById('next-question-btn');
-
-            if (isCorrect) {
-                state.score++;
-                document.getElementById('quiz-score-text').textContent = `答對：${state.score}`;
-                feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-correct bg-emerald-50 flex flex-col sm:flex-row items-center justify-between gap-4';
-                feedbackTitle.textContent = '✨ 太棒了，答對了！';
-                feedbackTitle.className = 'font-black text-lg text-correct';
-                feedbackDetail.textContent = `${q.target.idiom}：${q.target.meaning}`;
-
-                // 若在錯題本中答對，則移除錯題紀錄
-                const wrongIdx = state.wrongIds.indexOf(q.target.id);
-                if (wrongIdx > -1) {
-                    state.wrongIds.splice(wrongIdx, 1);
-                    saveWrongIds();
-                }
-            } else {
-                state.sessionWrongItems.push(q.target);
-                feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-wrong bg-red-50 flex flex-col sm:flex-row items-center justify-between gap-4';
-                feedbackTitle.textContent = '💡 沒關係，記下來就好！';
-                feedbackTitle.className = 'font-black text-lg text-wrong';
-                feedbackDetail.textContent = `正確答案 — ${q.target.idiom}：${q.target.meaning}`;
-
-                // 加入錯題紀錄
-                if (!state.wrongIds.includes(q.target.id)) {
-                    state.wrongIds.push(q.target.id);
-                    saveWrongIds();
+            function loadWrongIds() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    var arr = raw ? JSON.parse(raw) : [];
+                    return Array.isArray(arr) ? arr : [];
+                } catch (e) {
+                    return [];
                 }
             }
 
-            nextBtn.textContent = (state.currentIndex + 1 === state.questions.length) ? '查看成績 →' : '下一題 →';
-            feedbackArea.classList.remove('hidden');
-
-            // 支援自動跳題
-            if (document.getElementById('auto-next-toggle').checked) {
-                state.autoNextTimer = setTimeout(() => {
-                    nextQuestion();
-                }, isCorrect ? 1000 : 2200);
+            function saveWrongIds() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.wrongIds));
+                } catch (e) {}
+                updateWrongBadges();
             }
-        }
 
-        function nextQuestion() {
-            if (state.autoNextTimer) {
-                clearTimeout(state.autoNextTimer);
-                state.autoNextTimer = null;
+            function updateWrongBadges() {
+                var cnt = String(state.wrongIds.length);
+                var b1 = document.getElementById("nav-wrong-count");
+                var b2 = document.getElementById("setup-wrong-count");
+                var b3 = document.getElementById("wrong-page-count");
+                if (b1) b1.textContent = cnt;
+                if (b2) b2.textContent = cnt;
+                if (b3) b3.textContent = cnt;
             }
-            if (state.currentIndex + 1 < state.questions.length) {
-                state.currentIndex++;
-                renderQuestion();
-            } else {
-                showResult();
+
+            var toastTimer = null;
+            function showToast(msg) {
+                var el = document.getElementById("toast");
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add("show");
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    el.classList.remove("show");
+                }, 2200);
             }
-        }
 
-        // ==========================================
-        // 結算頁面
-        // ==========================================
-        function showResult() {
-            const total = state.questions.length;
-            const correct = state.score;
-            const accuracy = Math.round((correct / total) * 100);
+            function shuffle(arr) {
+                var a = arr.slice();
+                for (var i = a.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var t = a[i];
+                    a[i] = a[j];
+                    a[j] = t;
+                }
+                return a;
+            }
 
-            document.getElementById('result-total').textContent = total;
-            document.getElementById('result-correct').textContent = correct;
-            document.getElementById('result-accuracy').textContent = `${accuracy}%`;
+            function escapeHtml(s) {
+                return String(s)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
 
-            const emojiEl = document.getElementById('result-emoji');
-            if (accuracy === 100) emojiEl.textContent = '🏆';
-            else if (accuracy >= 80) emojiEl.textContent = '🎉';
-            else if (accuracy >= 60) emojiEl.textContent = '💪';
-            else emojiEl.textContent = '📚';
-
-            const wrongSection = document.getElementById('result-wrong-section');
-            const wrongList = document.getElementById('result-wrong-list');
-            const btnRetryWrong = document.getElementById('btn-retry-wrong');
-
-            if (state.sessionWrongItems.length > 0) {
-                wrongSection.classList.remove('hidden');
-                btnRetryWrong.classList.remove('hidden');
-                document.getElementById('result-wrong-count').textContent = state.sessionWrongItems.length;
-                wrongList.innerHTML = '';
-
-                state.sessionWrongItems.forEach(item => {
-                    const div = document.createElement('div');
-                    div.className = 'p-4 rounded-2xl bg-paper border border-sage-100 flex flex-col sm:flex-row sm:items-center gap-2';
-                    div.innerHTML = `
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="px-2 py-0.5 rounded-lg bg-terra-100 text-terra-600 text-xs font-bold">第 ${item.week} 週</span>
-                            <span class="text-lg font-black text-ink">${item.idiom}</span>
-                        </div>
-                        <div class="text-sm text-inkLight sm:ml-2">${item.meaning}</div>
-                    `;
-                    wrongList.appendChild(div);
+            // ==========================================
+            // 分頁切換
+            // ==========================================
+            function switchTab(tabName) {
+                if (state.autoTimer) {
+                    clearTimeout(state.autoTimer);
+                    state.autoTimer = null;
+                }
+                state.tab = tabName;
+                ["quiz", "review", "wrong", "worksheet"].forEach(function (t) {
+                    var el = document.getElementById("tab-" + t);
+                    if (el) el.classList.toggle("hidden", t !== tabName);
                 });
-            } else {
-                wrongSection.classList.add('hidden');
-                btnRetryWrong.classList.add('hidden');
-            }
-
-            switchView('result');
-        }
-
-        function retryWrongQuestions() {
-            if (state.sessionWrongItems.length > 0) {
-                startQuiz(state.sessionWrongItems);
-            }
-        }
-
-        function restartQuiz() {
-            startQuiz();
-        }
-
-        // ==========================================
-        // 成語複習清單 / 字卡模式
-        // ==========================================
-        function openReviewMode() {
-            renderReviewList();
-            switchView('review');
-        }
-
-        function toggleAllMeanings() {
-            state.hideMeanings = !state.hideMeanings;
-            const btn = document.getElementById('toggle-meaning-btn');
-            btn.textContent = state.hideMeanings ? '顯示全部字義' : '隱藏字義（自我抽背）';
-            renderReviewList();
-        }
-
-        function renderReviewList() {
-            const weekVal = document.getElementById('review-week-filter').value;
-            const keyword = document.getElementById('review-search-input').value.trim().toLowerCase();
-            const container = document.getElementById('review-list-container');
-            container.innerHTML = '';
-
-            let filtered = IDIOM_DATA;
-            if (weekVal !== 'all') {
-                filtered = filtered.filter(item => item.week === Number(weekVal));
-            }
-            if (keyword) {
-                filtered = filtered.filter(item => 
-                    item.idiom.includes(keyword) || item.meaning.includes(keyword)
-                );
-            }
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="col-span-full text-center py-12 text-inkLight font-bold">
-                        找不到符合「${keyword}」的成語喔！
-                    </div>
-                `;
-                return;
-            }
-
-            filtered.forEach(item => {
-                const isWrong = state.wrongIds.includes(item.id);
-                const card = document.createElement('div');
-                card.className = 'bg-card rounded-2xl p-4 sm:p-5 soft-shadow border border-sage-100 flex flex-col gap-2 cursor-pointer transition-all hover:border-sage-500';
-                
-                card.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded-lg bg-sage-100 text-sage-700 text-xs font-bold">第 ${item.week} 週</span>
-                            ${isWrong ? '<span class="px-2 py-0.5 rounded-lg bg-red-50 text-wrong text-xs font-bold">常錯</span>' : ''}
-                        </div>
-                        <span class="text-xs text-inkLight">#${item.id}</span>
-                    </div>
-                    <div class="text-xl font-black text-ink tracking-wide">${item.idiom}</div>
-                    <div class="meaning-text text-sm text-inkLight leading-relaxed ${state.hideMeanings ? 'blur-sm select-none hover:blur-none transition-all' : ''}">
-                        ${item.meaning}
-                    </div>
-                `;
-
-                // 點擊字卡切換單張模糊顯示
-                card.onclick = () => {
-                    if (state.hideMeanings) {
-                        const m = card.querySelector('.meaning-text');
-                        m.classList.toggle('blur-sm');
-                        m.classList.toggle('select-none');
+                document.querySelectorAll(".nav-btn").forEach(function (btn) {
+                    btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+                });
+                if (tabName === "review") renderReview();
+                if (tabName === "wrong") renderWrongPage();
+                if (tabName === "worksheet") {
+                    if (state.wsFillItems.length === 0 && state.wsChoiceItems.length === 0) {
+                        buildWorksheetInitial();
+                    } else {
+                        renderWorksheetBlankEditor();
+                        renderWsAddIdiomOptions();
+                        renderWorksheetPreview();
                     }
+                }
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            // ==========================================
+            // 測驗設定與進行邏輯
+            // ==========================================
+            function renderWeekGrid(containerId, selectedArr, actionName, dataAttr) {
+                var box = document.getElementById(containerId);
+                if (!box) return;
+                var html = "";
+                for (var w = 1; w <= 12; w++) {
+                    var active = selectedArr.indexOf(w) > -1 ? " active" : "";
+                    html += '<button type="button" class="week-btn' + active + '" data-action="' + actionName + '" data-' + dataAttr + '="' + w + '">第 ' + w + ' 週</button>';
+                }
+                box.innerHTML = html;
+            }
+
+            function updateSetupUI() {
+                document.querySelectorAll('[data-action="set-scope"]').forEach(function (btn) {
+                    btn.classList.toggle("active", btn.getAttribute("data-scope") === state.scope);
+                });
+                document.getElementById("quiz-week-picker").classList.toggle("hidden", state.scope !== "custom");
+                document.querySelectorAll('[data-action="set-qtype"]').forEach(function (btn) {
+                    btn.classList.toggle("active", btn.getAttribute("data-qtype") === state.qType);
+                });
+                document.querySelectorAll('[data-action="set-qcount"]').forEach(function (btn) {
+                    btn.classList.toggle("active", btn.getAttribute("data-qcount") === String(state.qCount));
+                });
+                renderWeekGrid("quiz-week-grid", state.quizWeeks, "toggle-quiz-week", "week");
+            }
+
+            function showQuizView(view) {
+                ["setup", "play", "result"].forEach(function (v) {
+                    document.getElementById("quiz-" + v + "-view").classList.toggle("hidden", v !== view);
+                });
+            }
+
+            function startQuiz(customList) {
+                var err = document.getElementById("quiz-error-msg");
+                err.classList.add("hidden");
+
+                var pool = customList ? customList.slice() : IDIOMS.filter(function (item) {
+                    if (state.scope === "all") return true;
+                    if (state.scope === "custom") return state.quizWeeks.indexOf(item.week) > -1;
+                    if (state.scope === "wrong") return state.wrongIds.indexOf(item.id) > -1;
+                    return true;
+                });
+
+                if (pool.length === 0) {
+                    err.textContent = state.scope === "custom"
+                        ? "請至少勾選 1 個週次再開始測驗！"
+                        : "目前沒有錯題紀錄，太棒了！請先選擇其他範圍。";
+                    err.classList.remove("hidden");
+                    return;
+                }
+
+                pool = shuffle(pool);
+                if (!customList && state.qCount !== "all") {
+                    pool = pool.slice(0, Math.min(Number(state.qCount), pool.length));
+                }
+
+                state.questions = pool.map(function (target) {
+                    var t = state.qType;
+                    if (t === "mixed") {
+                        var types = ["idiom-to-def", "def-to-idiom", "zhuyin"];
+                        t = types[Math.floor(Math.random() * types.length)];
+                    }
+                    var opts = [];
+                    if (t === "zhuyin") {
+                        var zList = target.zhuyin.split(" ");
+                        var correctZ = zList[target.targetIdx] || zList[0];
+                        opts = shuffle([
+                            { id: "c", text: correctZ, ok: true },
+                            { id: "d1", text: target.d[0], ok: false },
+                            { id: "d2", text: target.d[1], ok: false },
+                            { id: "d3", text: target.d[2], ok: false }
+                        ]);
+                    } else {
+                        var others = shuffle(IDIOMS.filter(function (x) { return x.id !== target.id; })).slice(0, 3);
+                        opts = shuffle([target].concat(others)).map(function (item) {
+                            return {
+                                id: String(item.id),
+                                text: t === "idiom-to-def" ? item.meaning : item.idiom,
+                                ok: item.id === target.id
+                            };
+                        });
+                    }
+                    return { target: target, type: t, options: opts };
+                });
+
+                state.qIndex = 0;
+                state.score = 0;
+                state.sessionWrong = [];
+                state.answered = false;
+                showQuizView("play");
+                renderQuestion();
+            }
+
+            function renderQuestion() {
+                var q = state.questions[state.qIndex];
+                var total = state.questions.length;
+                state.answered = false;
+
+                document.getElementById("quiz-progress-text").textContent = "第 " + (state.qIndex + 1) + " / " + total + " 題";
+                document.getElementById("quiz-week-pill").textContent = "第 " + q.target.week + " 週";
+                document.getElementById("quiz-score-text").textContent = "答對：" + state.score;
+                document.getElementById("quiz-progress-fill").style.width = (((state.qIndex + 1) / total) * 100) + "%";
+
+                var hint = document.getElementById("question-hint-label");
+                var main = document.getElementById("question-main-text");
+
+                if (q.type === "idiom-to-def") {
+                    hint.textContent = "請問這個成語的意思是？";
+                    main.className = "question-text-big";
+                    main.textContent = q.target.idiom;
+                } else if (q.type === "def-to-idiom") {
+                    hint.textContent = "請問下列字義指的是哪個成語？";
+                    main.className = "question-text-def";
+                    main.textContent = q.target.meaning;
+                } else {
+                    hint.textContent = "請問標記國字的正確注音是？";
+                    main.className = "question-text-big";
+                    main.innerHTML = q.target.idiom.split("").map(function (ch, idx) {
+                        return idx === q.target.targetIdx
+                            ? '<span class="char-highlight">' + escapeHtml(ch) + "</span>"
+                            : escapeHtml(ch);
+                    }).join("");
+                }
+
+                var optBox = document.getElementById("quiz-options-container");
+                optBox.className = "opt-list" + (q.type === "zhuyin" ? " two-col" : "");
+                var labels = ["A", "B", "C", "D"];
+                optBox.innerHTML = q.options.map(function (o, i) {
+                    return '<button type="button" class="opt-btn" data-action="answer-opt" data-opt-idx="' + i + '">' +
+                        '<span class="opt-label">' + labels[i] + "</span>" +
+                        '<span class="opt-content' + (q.type === "zhuyin" ? " zhuyin" : "") + '">' + escapeHtml(o.text) + "</span>" +
+                        "</button>";
+                }).join("");
+
+                document.getElementById("quiz-feedback-box").classList.add("hidden");
+            }
+
+            function handleAnswer(optIdx) {
+                if (state.answered) return;
+                state.answered = true;
+                var q = state.questions[state.qIndex];
+                var chosen = q.options[optIdx];
+                if (!chosen) return;
+
+                var btns = document.querySelectorAll("#quiz-options-container .opt-btn");
+                btns.forEach(function (btn, i) {
+                    btn.disabled = true;
+                    if (q.options[i].ok) btn.classList.add("correct");
+                    else if (i === optIdx && !chosen.ok) btn.classList.add("wrong");
+                    else btn.classList.add("dim");
+                });
+
+                var fb = document.getElementById("quiz-feedback-box");
+                var fbTitle = document.getElementById("feedback-title");
+                var fbDetail = document.getElementById("feedback-detail");
+
+                if (chosen.ok) {
+                    state.score++;
+                    document.getElementById("quiz-score-text").textContent = "答對：" + state.score;
+                    fb.className = "feedback-box ok";
+                    fbTitle.textContent = "✨ 太棒了，答對了！";
+                    fbTitle.style.color = "var(--correct)";
+                    var pos = state.wrongIds.indexOf(q.target.id);
+                    if (pos > -1) {
+                        state.wrongIds.splice(pos, 1);
+                        saveWrongIds();
+                    }
+                } else {
+                    state.sessionWrong.push(q.target);
+                    fb.className = "feedback-box bad";
+                    fbTitle.textContent = "💡 沒關係，記下來就好！";
+                    fbTitle.style.color = "var(--wrong)";
+                    if (state.wrongIds.indexOf(q.target.id) === -1) {
+                        state.wrongIds.push(q.target.id);
+                        saveWrongIds();
+                    }
+                }
+
+                fbDetail.textContent = q.target.idiom + "（" + q.target.zhuyin + "）：" + q.target.meaning;
+                document.getElementById("btn-next-q").textContent =
+                    (state.qIndex + 1 === state.questions.length) ? "查看成績 →" : "下一題 →";
+                fb.classList.remove("hidden");
+
+                if (document.getElementById("auto-next-checkbox").checked) {
+                    state.autoTimer = setTimeout(nextQuestion, chosen.ok ? 900 : 2000);
+                }
+            }
+
+            function nextQuestion() {
+                if (state.autoTimer) {
+                    clearTimeout(state.autoTimer);
+                    state.autoTimer = null;
+                }
+                if (state.qIndex + 1 < state.questions.length) {
+                    state.qIndex++;
+                    renderQuestion();
+                } else {
+                    showResults();
+                }
+            }
+
+            function showResults() {
+                var total = state.questions.length;
+                var acc = total > 0 ? Math.round((state.score / total) * 100) : 0;
+                document.getElementById("res-total").textContent = String(total);
+                document.getElementById("res-correct").textContent = String(state.score);
+                document.getElementById("res-acc").textContent = acc + "%";
+                document.getElementById("result-emoji").textContent =
+                    acc === 100 ? "🏆" : acc >= 80 ? "🎉" : acc >= 60 ? "💪" : "📚";
+
+                var retryBtn = document.getElementById("btn-retry-session-wrong");
+                var wrongCard = document.getElementById("result-wrong-card");
+                var wrongList = document.getElementById("res-wrong-list");
+
+                if (state.sessionWrong.length > 0) {
+                    retryBtn.classList.remove("hidden");
+                    wrongCard.classList.remove("hidden");
+                    document.getElementById("res-wrong-count").textContent = String(state.sessionWrong.length);
+                    wrongList.innerHTML = state.sessionWrong.map(function (item) {
+                        return '<div style="padding: 12px; border-radius: 12px; background: var(--winter-soft); border: 1px solid var(--winter-border);">' +
+                            '<span class="pill" style="margin-right: 6px;">第 ' + item.week + " 週</span>" +
+                            '<strong style="font-size: 18px;">' + escapeHtml(item.idiom) + "</strong> " +
+                            '<span style="font-size: 12px; color: var(--winter-blue-dark); font-weight: 700;">' + escapeHtml(item.zhuyin) + "</span>" +
+                            '<div style="font-size: 14px; color: var(--text-light); margin-top: 4px;">' + escapeHtml(item.meaning) + "</div>" +
+                            "</div>";
+                    }).join("");
+                } else {
+                    retryBtn.classList.add("hidden");
+                    wrongCard.classList.add("hidden");
+                }
+                showQuizView("result");
+            }
+
+            // ==========================================
+            // 複習字卡與錯題本頁面
+            // ==========================================
+            function renderReview() {
+                var wVal = document.getElementById("review-week-filter").value;
+                var kw = document.getElementById("review-search").value.trim();
+                var grid = document.getElementById("review-grid");
+
+                var list = IDIOMS.filter(function (item) {
+                    var okW = wVal === "all" || item.week === Number(wVal);
+                    var okK = !kw || item.idiom.indexOf(kw) > -1 || item.zhuyin.indexOf(kw) > -1 || item.meaning.indexOf(kw) > -1;
+                    return okW && okK;
+                });
+
+                if (list.length === 0) {
+                    grid.innerHTML = '<div class="card" style="grid-column: 1 / -1; text-align: center; color: var(--text-light); font-weight: 700;">找不到符合條件的成語喔！</div>';
+                    return;
+                }
+
+                grid.innerHTML = list.map(function (item) {
+                    var isWrong = state.wrongIds.indexOf(item.id) > -1;
+                    return '<div class="flashcard" data-action="flip-card">' +
+                        '<div style="display: flex; justify-content: space-between; align-items: center;">' +
+                            '<div><span class="pill pill-blue">第 ' + item.week + " 週</span>" +
+                            (isWrong ? ' <span class="pill" style="background: var(--wrong-bg); color: var(--wrong);">常錯</span>' : "") +
+                            '</div><span style="font-size: 12px; color: var(--text-light);">#' + item.id + "</span>" +
+                        "</div>" +
+                        '<div class="fc-zhuyin' + (state.hideZhuyin ? " blurred" : "") + '">' + escapeHtml(item.zhuyin) + "</div>" +
+                        '<div class="fc-idiom">' + escapeHtml(item.idiom) + "</div>" +
+                        '<div class="fc-meaning' + (state.hideMeaning ? " blurred" : "") + '">' + escapeHtml(item.meaning) + "</div>" +
+                        "</div>";
+                }).join("");
+            }
+
+            function renderWrongPage() {
+                updateWrongBadges();
+                var grid = document.getElementById("wrong-list-grid");
+                var list = IDIOMS.filter(function (item) {
+                    return state.wrongIds.indexOf(item.id) > -1;
+                });
+
+                if (list.length === 0) {
+                    grid.innerHTML = '<div class="card" style="grid-column: 1 / -1; text-align: center; padding: 36px 20px; color: var(--text-light); font-weight: 700;">🎉 太棒了！目前沒有任何錯題喔！</div>';
+                    return;
+                }
+
+                grid.innerHTML = list.map(function (item) {
+                    return '<div class="flashcard" style="cursor: default;">' +
+                        '<div style="display: flex; justify-content: space-between; align-items: center;">' +
+                            '<span class="pill" style="background: var(--wrong-bg); color: var(--wrong);">第 ' + item.week + " 週</span>" +
+                            '<button type="button" class="btn-soft" style="padding: 4px 10px; font-size: 12px;" data-action="remove-wrong-item" data-id="' + item.id + '">移出</button>' +
+                        "</div>" +
+                        '<div class="fc-zhuyin">' + escapeHtml(item.zhuyin) + "</div>" +
+                        '<div class="fc-idiom">' + escapeHtml(item.idiom) + "</div>" +
+                        '<div class="fc-meaning">' + escapeHtml(item.meaning) + "</div>" +
+                        "</div>";
+                }).join("");
+            }
+
+            // ==========================================
+            // A4 考卷製作邏輯
+            // ==========================================
+            function buildWorksheetInitial() {
+                var pool = IDIOMS.filter(function (item) {
+                    return state.wsWeeks.indexOf(item.week) > -1;
+                });
+                var shuffled = shuffle(pool);
+                state.wsFillItems = shuffled.slice(0, Math.min(5, shuffled.length));
+                state.wsFillItems.forEach(function (item) {
+                    if (typeof state.wsBlankMap[item.id] !== "number") {
+                        state.wsBlankMap[item.id] = item.targetIdx;
+                    }
+                });
+                rebuildWorksheetChoices();
+                renderWorksheetBlankEditor();
+                renderWsAddIdiomOptions();
+                renderWorksheetPreview();
+            }
+
+            function rebuildWorksheetChoices() {
+                var err = document.getElementById("ws-error-msg");
+                err.classList.add("hidden");
+
+                var pool = IDIOMS.filter(function (item) {
+                    return state.wsWeeks.indexOf(item.week) > -1;
+                });
+
+                if (pool.length === 0) {
+                    state.wsChoiceItems = [];
+                    err.textContent = "請至少勾選 1 個週次！";
+                    err.classList.remove("hidden");
+                    return;
+                }
+
+                var countVal = Number(document.getElementById("ws-choice-count").value) || 5;
+                var limit = Math.min(countVal, pool.length);
+                state.wsChoiceItems = document.getElementById("ws-enable-choice").checked
+                    ? shuffle(pool).slice(0, limit)
+                    : [];
+
+                state.wsChoiceOpts = {};
+                state.wsChoiceItems.forEach(function (target) {
+                    var others = shuffle(IDIOMS.filter(function (x) { return x.id !== target.id; })).slice(0, 3);
+                    state.wsChoiceOpts[target.id] = shuffle([target].concat(others));
+                });
+            }
+
+            function renderWorksheetBlankEditor() {
+                var card = document.getElementById("ws-blank-card");
+                var list = document.getElementById("ws-blank-list");
+                var countEl = document.getElementById("ws-fill-count");
+                var fillEnabled = document.getElementById("ws-enable-fill").checked;
+                card.classList.toggle("hidden", !fillEnabled);
+                if (countEl) countEl.textContent = String(state.wsFillItems.length);
+
+                if (state.wsFillItems.length === 0) {
+                    list.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 18px; color: var(--text-light); font-size: 13px; background: var(--winter-soft); border-radius: 12px; border: 1px dashed var(--winter-border);">目前沒有填空題，請使用上方「自由挑選成語」或點擊「重新隨機抽 5 題」。</div>';
+                    return;
+                }
+
+                list.innerHTML = state.wsFillItems.map(function (item, idx) {
+                    var sel = typeof state.wsBlankMap[item.id] === "number" ? state.wsBlankMap[item.id] : item.targetIdx;
+                    var charHtml = item.idiom.split("").map(function (ch, cIdx) {
+                        return '<button type="button" class="char-btn' + (cIdx === sel ? " selected" : "") +
+                            '" data-action="ws-pick-char" data-item-id="' + item.id + '" data-char-idx="' + cIdx + '">' + escapeHtml(ch) + "</button>";
+                    }).join("");
+                    return '<div class="blank-item-row">' +
+                        '<div class="char-btns"><strong style="font-size: 13px; color: var(--text-light); width: 20px;">' + (idx + 1) + ".</strong>" + charHtml + "</div>" +
+                        '<div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">' +
+                            '<span style="font-size: 11px; color: var(--winter-blue-dark); font-weight: 700;">W' + item.week + "</span>" +
+                            '<button type="button" class="btn-soft btn-danger-soft" style="padding: 5px 9px; font-size: 12px;" data-action="ws-remove-fill" data-item-id="' + item.id + '">刪除</button>' +
+                        "</div>" +
+                        "</div>";
+                }).join("");
+            }
+
+            function renderWsAddIdiomOptions() {
+                var wVal = document.getElementById("ws-add-week").value;
+                var sel = document.getElementById("ws-add-idiom");
+                if (!sel) return;
+                var list = IDIOMS.filter(function (item) {
+                    return wVal === "all" || item.week === Number(wVal);
+                });
+                sel.innerHTML = list.map(function (item) {
+                    var exists = state.wsFillItems.some(function (x) { return x.id === item.id; });
+                    return '<option value="' + item.id + '">第' + item.week + "週｜" + escapeHtml(item.idiom) + (exists ? "（已在填空題）" : "") + "</option>";
+                }).join("");
+            }
+
+            function formatWeeksText(arr) {
+                if (arr.length === 0) return "未選擇";
+                if (arr.length === 12) return "第 1～12 週";
+                return "第 " + arr.join("、") + " 週";
+            }
+
+            function renderWorksheetPreview() {
+                var sheet = document.getElementById("a4-preview-sheet");
+                var useBg = document.getElementById("ws-use-bg").checked;
+                sheet.classList.toggle("with-bg", useBg);
+
+                var title = document.getElementById("ws-title").value.trim() || "聯絡簿成語測驗卷";
+                var fillEnabled = document.getElementById("ws-enable-fill").checked;
+                var choiceEnabled = document.getElementById("ws-enable-choice").checked;
+
+                var html = '<div class="a4-inner-box">';
+                html += '<div class="a4-header">' +
+                    '<h2 class="a4-title">' + escapeHtml(title) + "</h2>" +
+                    '<div class="a4-sub">範圍：' + escapeHtml(formatWeeksText(state.wsWeeks)) + "</div>" +
+                    '<div class="a4-student-bar"><span>班級：＿＿＿＿</span><span>座號：＿＿</span><span>姓名：＿＿＿＿＿</span><span>得分：＿＿＿＿</span></div>' +
+                    "</div>";
+
+                var sec = 1;
+                if (fillEnabled && state.wsFillItems.length > 0) {
+                    html += '<div class="a4-sec-title">' + (sec === 1 ? "一、" : "二、") + "成語填空（請在方格 □ 內填入正確國字）</div><div class=\"a4-fill-grid\">";
+                    state.wsFillItems.forEach(function (item, i) {
+                        var blankIdx = typeof state.wsBlankMap[item.id] === "number" ? state.wsBlankMap[item.id] : item.targetIdx;
+                        var zArr = item.zhuyin.split(" ");
+                        var textHtml = item.idiom.split("").map(function (ch, ci) {
+                            return ci === blankIdx ? '<span class="a4-blank-box"></span>' : escapeHtml(ch);
+                        }).join("");
+                        html += '<div class="a4-fill-item">' +
+                            '<div style="font-size: 15px; font-weight: 800;">' + (i + 1) + ". " + textHtml +
+                            ' <span style="font-size: 11px; color: var(--terra-dark);">[' + escapeHtml(zArr[blankIdx] || "") + "]</span></div>" +
+                            '<div style="font-size: 11px; color: #4A5D66; margin-top: 2px; padding-left: 16px;">提示：' + escapeHtml(item.meaning) + "</div>" +
+                            "</div>";
+                    });
+                    html += "</div>";
+                    sec++;
+                }
+
+                if (choiceEnabled && state.wsChoiceItems.length > 0) {
+                    var labels = ["A", "B", "C", "D"];
+                    html += '<div class="a4-sec-title terra">' + (sec === 1 ? "一、" : "二、") + "成語意思選擇題（選出正確的成語釋義）</div>";
+                    state.wsChoiceItems.forEach(function (target, i) {
+                        var opts = state.wsChoiceOpts[target.id] || [];
+                        html += '<div class="a4-choice-item">' +
+                            '<div style="font-weight: 800;">' + (i + 1) + ".（　）" + escapeHtml(target.idiom) +
+                            ' <span style="font-size: 11px; color: #5A6D75;">（' + escapeHtml(target.zhuyin) + "）</span></div>" +
+                            '<div class="a4-opts">' + opts.map(function (o, oi) {
+                                return "<div>(" + labels[oi] + ") " + escapeHtml(o.meaning) + "</div>";
+                            }).join("") + "</div>" +
+                            "</div>";
+                    });
+                }
+
+                if ((!fillEnabled || state.wsFillItems.length === 0) && (!choiceEnabled || state.wsChoiceItems.length === 0)) {
+                    html += '<div style="text-align: center; padding: 50px 20px; color: #78909C;">請先選擇週次並勾選題型以預覽考卷</div>';
+                }
+
+                html += "</div>";
+                sheet.innerHTML = html;
+            }
+
+            // ==========================================
+            // 原生 HTML5 Canvas 繪製 A4 考卷 PNG（含冬日雪景 fallback）
+            // ==========================================
+            function drawWrap(ctx, text, x, y, maxW, lineH) {
+                var line = "";
+                var cy = y;
+                for (var i = 0; i < text.length; i++) {
+                    var test = line + text[i];
+                    if (ctx.measureText(test).width > maxW && line.length > 0) {
+                        ctx.fillText(line, x, cy);
+                        line = text[i];
+                        cy += lineH;
+                    } else {
+                        line = test;
+                    }
+                }
+                if (line) {
+                    ctx.fillText(line, x, cy);
+                    cy += lineH;
+                }
+                return cy;
+            }
+
+            function drawWinterFallbackBg(ctx, W, H) {
+                // 柔和天空與雪白底
+                var skyGrad = ctx.createLinearGradient(0, 0, 0, 380);
+                skyGrad.addColorStop(0, "#D6ECFA");
+                skyGrad.addColorStop(1, "#F7FBFE");
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, W, 380);
+
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(0, 380, W, H - 380);
+
+                // 上方雪丘
+                ctx.fillStyle = "#E8F4FC";
+                ctx.beginPath();
+                ctx.moveTo(0, 310);
+                ctx.quadraticCurveTo(320, 220, 620, 290);
+                ctx.quadraticCurveTo(960, 210, W, 300);
+                ctx.lineTo(W, 380);
+                ctx.lineTo(0, 380);
+                ctx.closePath();
+                ctx.fill();
+
+                // 簡約雪花點綴
+                ctx.fillStyle = "#9AC4DE";
+                var flakes = [[140,90],[280,140],[490,75],[730,115],[920,85],[1090,150],[120,H-120],[360,H-90],[880,H-110],[1100,H-140]];
+                ctx.font = "34px sans-serif";
+                flakes.forEach(function (pt) {
+                    ctx.fillText("❄", pt[0], pt[1]);
+                });
+
+                // 底部淡藍雪地邊線與信紙格線氛圍
+                ctx.fillStyle = "#E6F3FB";
+                ctx.fillRect(0, H - 150, W, 150);
+                ctx.strokeStyle = "#C3DFEE";
+                ctx.lineWidth = 3;
+                ctx.strokeRect(44, 44, W - 88, H - 88);
+            }
+
+            function renderAndDownloadCanvas(isAnswer, bgImg) {
+                var W = 1240, H = 1754;
+                var useBg = document.getElementById("ws-use-bg").checked;
+                var fillEnabled = document.getElementById("ws-enable-fill").checked;
+                var choiceEnabled = document.getElementById("ws-enable-choice").checked;
+
+                var canvas = document.createElement("canvas");
+                canvas.width = W;
+                canvas.height = H;
+                var ctx = canvas.getContext("2d");
+
+                // 1. 繪製背景
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(0, 0, W, H);
+
+                if (useBg) {
+                    if (bgImg) {
+                        ctx.drawImage(bgImg, 0, 0, W, H);
+                    } else {
+                        drawWinterFallbackBg(ctx, W, H);
+                    }
+                    // 中間淺白半透明底板確保題目清晰
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.86)";
+                    ctx.fillRect(58, 390, W - 116, H - 585);
+                } else {
+                    ctx.strokeStyle = "#D5E2EA";
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(36, 36, W - 72, H - 72);
+                }
+
+                var M = 86;
+                var CW = W - M * 2;
+                var y = useBg ? 445 : 100;
+                var baseTitle = document.getElementById("ws-title").value.trim() || "聯絡簿成語測驗卷";
+                var title = isAnswer ? baseTitle + "（解答卷）" : baseTitle;
+                var fontBase = '"PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif';
+
+                // 2. 標題與學生資訊列
+                ctx.textAlign = "center";
+                ctx.fillStyle = isAnswer ? "#C44D47" : "#24343B";
+                ctx.font = "bold 38px " + fontBase;
+                ctx.fillText(title, W / 2, y);
+                y += 34;
+
+                ctx.fillStyle = "#5A6D75";
+                ctx.font = "bold 19px " + fontBase;
+                ctx.fillText("範圍：" + formatWeeksText(state.wsWeeks), W / 2, y);
+                y += 38;
+
+                ctx.textAlign = "left";
+                ctx.fillStyle = "#24343B";
+                ctx.font = "bold 20px " + fontBase;
+                ctx.fillText("班級：＿＿＿＿　座號：＿＿　姓名：＿＿＿＿＿　得分：＿＿＿＿", M, y);
+                y += 16;
+
+                ctx.strokeStyle = "#24343B";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(M, y);
+                ctx.lineTo(W - M, y);
+                ctx.stroke();
+                y += 36;
+
+                var sec = 1;
+                var maxY = useBg ? H - 210 : H - 80;
+
+                // 3. 第一大題：成語填空
+                if (fillEnabled && state.wsFillItems.length > 0 && y < maxY) {
+                    ctx.fillStyle = "#EBF3F8";
+                    ctx.fillRect(M, y - 24, CW, 36);
+                    ctx.fillStyle = "#4E7F9E";
+                    ctx.fillRect(M, y - 24, 6, 36);
+                    ctx.fillStyle = "#24343B";
+                    ctx.font = "bold 21px " + fontBase;
+                    ctx.fillText((sec === 1 ? "一、" : "二、") + "成語填空（請在方格 □ 內填入正確國字）", M + 16, y + 1);
+                    y += 40;
+                    sec++;
+
+                    var colW = (CW - 28) / 2;
+                    for (var i = 0; i < state.wsFillItems.length; i += 2) {
+                        if (y > maxY) break;
+                        var rowY = y;
+                        var maxEnd = rowY;
+                        for (var c = 0; c < 2; c++) {
+                            var item = state.wsFillItems[i + c];
+                            if (!item) continue;
+                            var x = M + c * (colW + 28);
+                            var blankIdx = typeof state.wsBlankMap[item.id] === "number" ? state.wsBlankMap[item.id] : item.targetIdx;
+                            var zArr = item.zhuyin.split(" ");
+                            var cx = x;
+
+                            ctx.font = "bold 22px " + fontBase;
+                            ctx.fillStyle = "#24343B";
+                            var numStr = (i + c + 1) + ". ";
+                            ctx.fillText(numStr, cx, rowY);
+                            cx += ctx.measureText(numStr).width;
+
+                            item.idiom.split("").forEach(function (ch, ci) {
+                                if (ci === blankIdx) {
+                                    ctx.fillStyle = "#FFFFFF";
+                                    ctx.fillRect(cx + 2, rowY - 23, 32, 32);
+                                    ctx.strokeStyle = "#24343B";
+                                    ctx.lineWidth = 2;
+                                    ctx.strokeRect(cx + 2, rowY - 23, 32, 32);
+                                    if (isAnswer) {
+                                        ctx.fillStyle = "#C44D47";
+                                        ctx.fillText(ch, cx + 6, rowY + 1);
+                                        ctx.fillStyle = "#24343B";
+                                    }
+                                    cx += 38;
+                                } else {
+                                    ctx.fillText(ch, cx, rowY);
+                                    cx += ctx.measureText(ch).width + 2;
+                                }
+                            });
+
+                            ctx.font = "bold 15px " + fontBase;
+                            ctx.fillStyle = "#A95946";
+                            ctx.fillText(" [" + (zArr[blankIdx] || "") + "]", cx, rowY - 2);
+
+                            ctx.font = "15px " + fontBase;
+                            ctx.fillStyle = "#4A5D66";
+                            var endY = drawWrap(ctx, "提示：" + item.meaning, x + 20, rowY + 24, colW - 22, 20);
+                            if (endY > maxEnd) maxEnd = endY;
+                        }
+                        y = maxEnd + 16;
+                    }
+                    y += 10;
+                }
+
+                // 4. 第二大題：成語意思選擇題
+                if (choiceEnabled && state.wsChoiceItems.length > 0 && y < maxY) {
+                    ctx.fillStyle = "#FBF0ED";
+                    ctx.fillRect(M, y - 24, CW, 36);
+                    ctx.fillStyle = "#C46F5A";
+                    ctx.fillRect(M, y - 24, 6, 36);
+                    ctx.fillStyle = "#24343B";
+                    ctx.font = "bold 21px " + fontBase;
+                    ctx.fillText((sec === 1 ? "一、" : "二、") + "成語意思選擇題（選出正確的成語釋義）", M + 16, y + 1);
+                    y += 38;
+
+                    var labels = ["A", "B", "C", "D"];
+                    state.wsChoiceItems.forEach(function (target, idx) {
+                        if (y > maxY) return;
+                        var opts = state.wsChoiceOpts[target.id] || [];
+                        var ansIdx = opts.findIndex(function (o) { return o.id === target.id; });
+                        var ansChar = (isAnswer && ansIdx >= 0) ? labels[ansIdx] : "　";
+
+                        ctx.font = "bold 19px " + fontBase;
+                        ctx.fillStyle = "#24343B";
+                        var pre = (idx + 1) + ".（";
+                        ctx.fillText(pre, M, y);
+                        var px = M + ctx.measureText(pre).width;
+                        ctx.fillStyle = isAnswer ? "#C44D47" : "#24343B";
+                        ctx.fillText(ansChar, px, y);
+                        px += ctx.measureText(ansChar).width;
+                        ctx.fillStyle = "#24343B";
+                        y = drawWrap(ctx, "）" + target.idiom + "（" + target.zhuyin + "）", px, y, CW - (px - M), 24);
+
+                        ctx.font = "15px " + fontBase;
+                        ctx.fillStyle = "#37474F";
+                        opts.forEach(function (o, oi) {
+                            if (y > maxY) return;
+                            y = drawWrap(ctx, "(" + labels[oi] + ") " + o.meaning, M + 28, y, CW - 28, 20);
+                        });
+                        y += 12;
+                    });
+                }
+
+                // 嘗試匯出 PNG（防禦 tainted canvas 錯誤）
+                try {
+                    var dataUrl = canvas.toDataURL("image/png");
+                    var a = document.createElement("a");
+                    a.download = baseTitle + (isAnswer ? "_解答卷.png" : "_題目卷.png");
+                    a.href = dataUrl;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    showToast(isAnswer ? "已下載解答卷 PNG！" : "已下載考卷圖檔 PNG！");
+                } catch (e) {
+                    // 若原圖觸發 CORS/tainted canvas，自動改用冬日雪景備援背景重繪並下載
+                    if (bgImg) {
+                        renderAndDownloadCanvas(isAnswer, null);
+                    } else {
+                        showToast("無法匯出圖檔，請改用「列印 / 另存 PDF」");
+                    }
+                }
+            }
+
+            function downloadWorksheetPNG(isAnswer) {
+                var fillEnabled = document.getElementById("ws-enable-fill").checked;
+                var choiceEnabled = document.getElementById("ws-enable-choice").checked;
+                if ((!fillEnabled || state.wsFillItems.length === 0) && (!choiceEnabled || state.wsChoiceItems.length === 0)) {
+                    showToast("請先新增題目後再下載考卷喔！");
+                    return;
+                }
+
+                var useBg = document.getElementById("ws-use-bg").checked;
+                if (!useBg) {
+                    renderAndDownloadCanvas(isAnswer, null);
+                    return;
+                }
+
+                var img = new Image();
+                var finished = false;
+                img.onload = function () {
+                    if (finished) return;
+                    finished = true;
+                    renderAndDownloadCanvas(isAnswer, img);
                 };
+                img.onerror = function () {
+                    if (finished) return;
+                    finished = true;
+                    renderAndDownloadCanvas(isAnswer, null);
+                };
+                img.src = BG_IMAGE_SRC;
+            }
 
-                container.appendChild(card);
+            // ==========================================
+            // 統一事件委派（全站唯一 click 監聽，徹底避免按鈕無反應）
+            // ==========================================
+            document.addEventListener("click", function (e) {
+                var el = e.target.closest("[data-action]");
+                if (!el) return;
+                var action = el.getAttribute("data-action");
+
+                if (action === "switch-tab") {
+                    switchTab(el.getAttribute("data-tab"));
+                } else if (action === "set-scope") {
+                    state.scope = el.getAttribute("data-scope");
+                    updateSetupUI();
+                } else if (action === "set-qtype") {
+                    state.qType = el.getAttribute("data-qtype");
+                    updateSetupUI();
+                } else if (action === "set-qcount") {
+                    var c = el.getAttribute("data-qcount");
+                    state.qCount = c === "all" ? "all" : Number(c);
+                    updateSetupUI();
+                } else if (action === "toggle-quiz-week") {
+                    var qw = Number(el.getAttribute("data-week"));
+                    var qi = state.quizWeeks.indexOf(qw);
+                    if (qi > -1) state.quizWeeks.splice(qi, 1);
+                    else { state.quizWeeks.push(qw); state.quizWeeks.sort(function (a, b) { return a - b; }); }
+                    renderWeekGrid("quiz-week-grid", state.quizWeeks, "toggle-quiz-week", "week");
+                } else if (action === "quiz-weeks-all") {
+                    state.quizWeeks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+                    renderWeekGrid("quiz-week-grid", state.quizWeeks, "toggle-quiz-week", "week");
+                } else if (action === "quiz-weeks-clear") {
+                    state.quizWeeks = [];
+                    renderWeekGrid("quiz-week-grid", state.quizWeeks, "toggle-quiz-week", "week");
+                } else if (action === "start-quiz") {
+                    startQuiz();
+                } else if (action === "back-to-setup") {
+                    if (state.autoTimer) { clearTimeout(state.autoTimer); state.autoTimer = null; }
+                    showQuizView("setup");
+                } else if (action === "answer-opt") {
+                    handleAnswer(Number(el.getAttribute("data-opt-idx")));
+                } else if (action === "next-question") {
+                    nextQuestion();
+                } else if (action === "retry-session-wrong") {
+                    startQuiz(state.sessionWrong);
+                } else if (action === "toggle-zhuyin") {
+                    state.hideZhuyin = !state.hideZhuyin;
+                    el.textContent = state.hideZhuyin ? "顯示注音" : "隱藏注音";
+                    renderReview();
+                } else if (action === "toggle-meaning") {
+                    state.hideMeaning = !state.hideMeaning;
+                    el.textContent = state.hideMeaning ? "顯示字義" : "隱藏字義";
+                    renderReview();
+                } else if (action === "flip-card") {
+                    var zEl = el.querySelector(".fc-zhuyin");
+                    var mEl = el.querySelector(".fc-meaning");
+                    if (state.hideZhuyin && zEl) zEl.classList.toggle("blurred");
+                    if (state.hideMeaning && mEl) mEl.classList.toggle("blurred");
+                } else if (action === "start-wrong-quiz") {
+                    var list = IDIOMS.filter(function (x) { return state.wrongIds.indexOf(x.id) > -1; });
+                    if (list.length === 0) {
+                        showToast("目前沒有錯題可以測驗喔！");
+                        return;
+                    }
+                    state.scope = "wrong";
+                    switchTab("quiz");
+                    updateSetupUI();
+                    startQuiz(list);
+                } else if (action === "clear-all-wrong") {
+                    state.wrongIds = [];
+                    saveWrongIds();
+                    renderWrongPage();
+                    showToast("已清空錯題本！");
+                } else if (action === "remove-wrong-item") {
+                    var rid = Number(el.getAttribute("data-id"));
+                    state.wrongIds = state.wrongIds.filter(function (x) { return x !== rid; });
+                    saveWrongIds();
+                    renderWrongPage();
+                } else if (action === "toggle-ws-week") {
+                    var ww = Number(el.getAttribute("data-week"));
+                    var wi = state.wsWeeks.indexOf(ww);
+                    if (wi > -1) state.wsWeeks.splice(wi, 1);
+                    else { state.wsWeeks.push(ww); state.wsWeeks.sort(function (a, b) { return a - b; }); }
+                    renderWeekGrid("ws-week-grid", state.wsWeeks, "toggle-ws-week", "week");
+                    rebuildWorksheetChoices();
+                    renderWorksheetPreview();
+                } else if (action === "ws-weeks-all") {
+                    state.wsWeeks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+                    renderWeekGrid("ws-week-grid", state.wsWeeks, "toggle-ws-week", "week");
+                    rebuildWorksheetChoices();
+                    renderWorksheetPreview();
+                } else if (action === "ws-weeks-clear") {
+                    state.wsWeeks = [];
+                    renderWeekGrid("ws-week-grid", state.wsWeeks, "toggle-ws-week", "week");
+                    rebuildWorksheetChoices();
+                    renderWorksheetPreview();
+                } else if (action === "ws-shuffle-choice") {
+                    rebuildWorksheetChoices();
+                    renderWorksheetPreview();
+                    showToast("已重新隨機抽出選擇題！");
+                } else if (action === "ws-pick-char") {
+                    var itemId = Number(el.getAttribute("data-item-id"));
+                    var charIdx = Number(el.getAttribute("data-char-idx"));
+                    state.wsBlankMap[itemId] = charIdx;
+                    renderWorksheetBlankEditor();
+                    renderWorksheetPreview();
+                } else if (action === "ws-remove-fill") {
+                    var remId = Number(el.getAttribute("data-item-id"));
+                    state.wsFillItems = state.wsFillItems.filter(function (item) { return item.id !== remId; });
+                    renderWorksheetBlankEditor();
+                    renderWsAddIdiomOptions();
+                    renderWorksheetPreview();
+                } else if (action === "ws-clear-fill") {
+                    state.wsFillItems = [];
+                    renderWorksheetBlankEditor();
+                    renderWsAddIdiomOptions();
+                    renderWorksheetPreview();
+                    showToast("已清空填空題");
+                } else if (action === "ws-refill-random") {
+                    var pool = IDIOMS.filter(function (item) { return state.wsWeeks.indexOf(item.week) > -1; });
+                    if (pool.length === 0) {
+                        showToast("請先勾選至少 1 個週次！");
+                        return;
+                    }
+                    state.wsFillItems = shuffle(pool).slice(0, Math.min(5, pool.length));
+                    state.wsFillItems.forEach(function (item) {
+                        if (typeof state.wsBlankMap[item.id] !== "number") state.wsBlankMap[item.id] = item.targetIdx;
+                    });
+                    renderWorksheetBlankEditor();
+                    renderWsAddIdiomOptions();
+                    renderWorksheetPreview();
+                    showToast("已隨機抽出填空題！");
+                } else if (action === "ws-add-fill-item") {
+                    var addMsg = document.getElementById("ws-add-msg");
+                    addMsg.classList.add("hidden");
+                    var addId = Number(document.getElementById("ws-add-idiom").value);
+                    var found = IDIOMS.find(function (x) { return x.id === addId; });
+                    if (!found) return;
+                    if (state.wsFillItems.some(function (x) { return x.id === addId; })) {
+                        addMsg.textContent = "「" + found.idiom + "」已經在填空題清單中了喔！";
+                        addMsg.classList.remove("hidden");
+                        return;
+                    }
+                    state.wsFillItems.push(found);
+                    if (typeof state.wsBlankMap[found.id] !== "number") state.wsBlankMap[found.id] = found.targetIdx;
+                    renderWorksheetBlankEditor();
+                    renderWsAddIdiomOptions();
+                    renderWorksheetPreview();
+                    showToast("已加入「" + found.idiom + "」！");
+                } else if (action === "ws-dl-question") {
+                    downloadWorksheetPNG(false);
+                } else if (action === "ws-dl-answer") {
+                    downloadWorksheetPNG(true);
+                } else if (action === "ws-print") {
+                    window.print();
+                }
             });
-        }
 
-        // 啟動初始化
-        window.addEventListener('DOMContentLoaded', init);
+            // 初始化
+            function init() {
+                var reviewWeekSel = document.getElementById("review-week-filter");
+                var wsAddWeekSel = document.getElementById("ws-add-week");
+                for (var w = 1; w <= 12; w++) {
+                    var opt1 = document.createElement("option");
+                    opt1.value = String(w);
+                    opt1.textContent = "第 " + w + " 週";
+                    reviewWeekSel.appendChild(opt1);
+
+                    var opt2 = document.createElement("option");
+                    opt2.value = String(w);
+                    opt2.textContent = "第 " + w + " 週";
+                    wsAddWeekSel.appendChild(opt2);
+                }
+
+                reviewWeekSel.addEventListener("change", renderReview);
+                document.getElementById("review-search").addEventListener("input", renderReview);
+                wsAddWeekSel.addEventListener("change", renderWsAddIdiomOptions);
+
+                document.getElementById("ws-title").addEventListener("input", renderWorksheetPreview);
+                document.getElementById("ws-choice-count").addEventListener("change", function () {
+                    rebuildWorksheetChoices();
+                    renderWorksheetPreview();
+                });
+                document.getElementById("ws-enable-fill").addEventListener("change", function () {
+                    renderWorksheetBlankEditor();
+                    renderWorksheetPreview();
+                });
+                document.getElementById("ws-enable-choice").addEventListener("change", function () {
+                    rebuildWorksheetChoices();
+                    renderWorksheetPreview();
+                });
+                document.getElementById("ws-use-bg").addEventListener("change", renderWorksheetPreview);
+
+                updateWrongBadges();
+                updateSetupUI();
+                renderWeekGrid("ws-week-grid", state.wsWeeks, "toggle-ws-week", "week");
+                renderWsAddIdiomOptions();
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", init);
+            } else {
+                init();
+            }
+        })();
     </script>
 </body>
 </html>
